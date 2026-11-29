@@ -164,11 +164,7 @@ export const API = {
       const override = localStorage.getItem('fc-api-base');
       if (override) return override.replace(/\/$/, '');
     } catch (e) {}
-    const host = location.hostname;
-    if (host === 'forgecrew-studio.onrender.com') return 'https://naodong-shigongdui.onrender.com';
-    if (host.endsWith('onrender.com')) return '';
-    if (host === 'localhost' || host === '127.0.0.1' || host === '') return '';
-    return 'https://naodong-shigongdui.onrender.com';
+    return '';
   },
   endpoint(path) {
     return this.base() + path;
