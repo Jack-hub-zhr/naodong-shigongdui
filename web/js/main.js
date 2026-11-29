@@ -518,9 +518,9 @@ function ideaHtml() {
   return `
   <div class="eyebrow">01 <i>·</i> 项目</div>
   <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
-  <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener" aria-label="底层模型 DeepSeek V4.1 Chat">
+  <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener" aria-label="DeepSeek · 由大肥鱼为您服务">
     <img src="assets/deepseek-logo.svg" alt="DeepSeek" width="143" height="23">
-    <span><b>V4.1 Chat</b>${getLang() === 'en' ? ' engine · all five roles' : ' 驱动五个角色'}</span>
+    <span>${getLang() === 'en' ? 'served by Big Fat Fish' : '由大肥鱼为您服务'}</span>
   </a>
   <p class="page-lead">${COPY.lead.idea}</p>
 
