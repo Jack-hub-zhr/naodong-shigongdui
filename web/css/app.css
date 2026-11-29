@@ -2254,3 +2254,27 @@ body { background: var(--canvas); font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   .agent-card.is-working, .agent-card.is-working .agent-avatar { animation: none; box-shadow: 0 0 0 2px rgba(232, 163, 59, 0.18); }
 }
+
+/* 主页模型署名：DeepSeek 官方字标，蓝色，放在首屏眉题行 */
+.eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.model-credit {
+  display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  height: 42px; padding: 0 14px; margin: 2px 0 14px; border-radius: 12px;
+  border: 1px solid rgba(77, 107, 254, 0.26);
+  background: linear-gradient(90deg, rgba(77, 107, 254, 0.11), rgba(77, 107, 254, 0.035));
+  color: var(--ds-text, #2E46E8); text-decoration: none;
+  transition: border-color .15s ease, background .15s ease;
+}
+.model-credit:hover { border-color: rgba(77, 107, 254, 0.45); background: rgba(77, 107, 254, 0.1); }
+.model-credit img { height: 24px; width: 149px; object-fit: contain; display: block; }
+.model-credit span { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; white-space: nowrap; }
+.model-credit span b { font-weight: 700; color: inherit; }
+:root { --ds-text: #1F3BFF; }
+[data-theme="dark"] { --ds-text: #9DB0FF; }
+@media (max-width: 760px) {
+  .eyebrow-row { gap: 8px; }
+  .model-credit { height: 34px; padding: 0 11px; gap: 8px; margin: 0 0 4px; border-radius: 10px; }
+  .model-credit img { height: 19px; width: 118px; }
+  .model-credit span { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .model-credit { transition: none; } }

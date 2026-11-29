@@ -518,6 +518,10 @@ function ideaHtml() {
   return `
   <div class="eyebrow">01 <i>·</i> 项目</div>
   <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
+  <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener" aria-label="底层模型 DeepSeek V4.1 Chat">
+    <img src="assets/deepseek-logo.svg" alt="DeepSeek" width="143" height="23">
+    <span><b>V4.1 Chat</b>${getLang() === 'en' ? ' engine · all five roles' : ' 驱动五个角色'}</span>
+  </a>
   <p class="page-lead">${COPY.lead.idea}</p>
 
   <div class="promise-row"><span class="dot ok"></span><span>预计 2–5 分钟</span><span>·</span><span>最多 3 轮</span><span>·</span><span>关键处最多问 3 次</span></div>
