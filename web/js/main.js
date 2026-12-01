@@ -42,6 +42,7 @@ const ui = {
   logsOpen: false,
   authMode: 'login',
   authBusy: false,
+  historyFilter: 'all',
 };
 
 let lastRenderedRoute = null;
@@ -294,11 +295,13 @@ function renderRail() {
       <button class="nav-item ${state.route === 'idea' ? 'active' : ''}" data-new="1" type="button" aria-label="${COPY.nav.idea}" aria-current="${state.route === 'idea' ? 'page' : 'false'}">
         ${ICONS.newProject}<span>${COPY.nav.idea}</span>${state.projects.length ? `<span class="count">${state.projects.length}</span>` : ''}
       </button>
+      <button class="nav-item ${state.route === 'history' ? 'active' : ''}" data-nav="history" type="button" aria-current="${state.route === 'history' ? 'page' : 'false'}">
+        ${ICONS.history}<span>${COPY.nav.history}</span>${state.projects.length ? `<span class="count">${state.projects.length}</span>` : ''}
+      </button>
       <button class="nav-item ${state.route === 'profile' ? 'active' : ''}" data-nav="profile" type="button" aria-current="${state.route === 'profile' ? 'page' : 'false'}">
         ${ICONS.profile}<span>我的</span>
       </button>
     </div>
-    ${railHistoryHtml()}
     <div class="rail-foot">
       <div class="row"><span class="dot ${agents.some((a) => ['working', 'thinking', 'reviewing'].includes(a.state)) ? 'run' : 'ok'}"></span>服务在线</div>
       <div class="row"><span>${workingCount(agents)} 名成员在忙</span></div>
@@ -310,7 +313,8 @@ function crumbsHtml() {
   if ((state.route === 'build' || state.route === 'review') && p) {
     return `<button class="crumb-link" data-nav="idea" type="button">项目</button><span class="sep">/</span><span class="current">${esc(p.title)}</span>`;
   }
-  return `<button class="crumb-link" data-nav="idea" type="button">项目</button><span class="sep">/</span><span class="current">${state.route === 'profile' ? '我的' : COPY.nav.idea}</span>`;
+  const here = state.route === 'profile' ? '我的' : state.route === 'history' ? COPY.nav.history : COPY.nav.idea;
+  return `<button class="crumb-link" data-nav="idea" type="button">项目</button><span class="sep">/</span><span class="current">${here}</span>`;
 }
 
 function renderTopbar() {
@@ -353,11 +357,12 @@ function renderTopbar() {
 function renderTabbar() {
   const p = state.project;
   const items = [
-    { key: 'projects', route: 'idea', icon: 'newProject', label: COPY.nav.idea },
+    { key: 'projects', new: true, icon: 'newProject', label: COPY.nav.idea },
+    { key: 'history', route: 'history', icon: 'history', label: COPY.nav.history },
     { key: 'profile', route: 'profile', icon: 'profile', label: '我的' },
   ];
   tabbarEl.innerHTML = items.map((item) => {
-    const active = item.route && state.route === item.route;
+    const active = item.route ? state.route === item.route : state.route === 'idea';
     const alert = item.key === 'projects' && p && p.status === 'AWAITING_USER';
     const attr = item.new ? 'data-new="1"' : `data-nav="${item.route}"`;
     return `<button type="button" ${attr} aria-current="${active ? 'page' : 'false'}">
@@ -452,6 +457,7 @@ function renderPage() {
   if (state.route === 'idea') html = ideaHtml();
   else if (state.route === 'build') html = buildHtml();
   else if (state.route === 'review') html = buildHtml();
+  else if (state.route === 'history') html = historyHtml();
   else html = profileHtml();
   pageEl.innerHTML = html;
   if (entering) {
@@ -1181,9 +1187,12 @@ function reviewHtml() {
 }
 
 // view: profile
-function historyRowsHtml() {
-  const items = (state.projects || []).slice(0, 5);
-  if (!items.length) return `<div class="empty" style="padding:20px;border:0">还没有历史想法。</div>`;
+function historyRowsHtml(limit = 5, filter = 'all') {
+  const all = (state.projects || []).slice();
+  const pool = filter === 'active' ? all.filter((x) => x.status !== 'DELIVERED')
+    : filter === 'done' ? all.filter((x) => x.status === 'DELIVERED') : all;
+  const items = pool.slice(0, limit);
+  if (!items.length) return `<div class="empty" style="padding:20px;border:0">${filter === 'all' ? '还没有历史项目。写一句想法，团队会把它做出来。' : '这一类暂时没有项目。'}</div>`;
   return items.map((item) => `
     <button class="history-row" data-open="${esc(item.id)}" type="button">
       <div class="txt"><b>${esc(item.title)}</b><span>${esc(tagLabel(item.tag))} · ${roundLabel(item)} · ${formatDateTime(item.updatedAt)}</span></div>
@@ -1332,6 +1341,29 @@ function openGuide() {
 function maybeOpenGuide() {
   if (!state.user || guideSeen()) return;
   setTimeout(() => { if (!overlayRoot.querySelector('.guide-modal')) openGuide(); }, 900);
+}
+
+function historyHtml() {
+  const all = state.projects || [];
+  const filter = ui.historyFilter;
+  const count = filter === 'active' ? all.filter((x) => x.status !== 'DELIVERED').length
+    : filter === 'done' ? all.filter((x) => x.status === 'DELIVERED').length : all.length;
+  const tabs = [['all', '全部'], ['active', '进行中'], ['done', '已交付']];
+  return `
+  <div class="eyebrow">${tr('03 / 历史项目', '03 / History')}</div>
+  <h1 class="page-title">${COPY.nav.history}</h1>
+  <p class="page-lead">${COPY.lead.history}</p>
+  <div class="panel history-page">
+    <div class="section-head" style="margin-bottom:10px">
+      <h3>${all.length} 个项目</h3>
+      <span class="meta" style="margin-left:auto">${count} 个在此筛选</span>
+    </div>
+    <div class="history-tabs segmented" role="tablist">
+      ${tabs.map(([key, label]) => `<button type="button" data-history-filter="${key}" aria-selected="${filter === key}">${label}</button>`).join('')}
+    </div>
+    <div class="history-body">${historyRowsHtml(50, filter)}</div>
+    ${all.length ? `<div class="history-foot"><button class="btn small" data-new="1" type="button">＋ 新建项目</button></div>` : ''}
+  </div>`;
 }
 
 function profileHtml() {
@@ -1582,6 +1614,12 @@ document.addEventListener('click', (ev) => {
     return;
   }
 
+  const hfilter = ev.target.closest('[data-history-filter]');
+  if (hfilter) {
+    ui.historyFilter = hfilter.dataset.historyFilter;
+    renderPage();
+    return;
+  }
   const recipe = ev.target.closest('[data-recipe]');
   if (recipe) {
     const rec = RECIPES[Number(recipe.dataset.recipe)];
@@ -2656,7 +2694,7 @@ function hashToRoute() {
   const raw = location.hash.replace(/^#\/?/, '');
   if (!raw) return null;
   if (raw === 'new') return 'idea';
-  return ['idea', 'build', 'review', 'profile'].includes(raw) ? normalizeRoute(raw) : null;
+  return ['idea', 'history', 'build', 'review', 'profile'].includes(raw) ? normalizeRoute(raw) : null;
 }
 
 function updateRouteFromLocation() {

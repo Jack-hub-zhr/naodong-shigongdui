@@ -293,7 +293,7 @@ export function loadState() {
 }
 
 export function normalizeRoute(route) {
-  return ['idea', 'build', 'review', 'profile'].includes(route) ? route : 'idea';
+  return ['idea', 'history', 'build', 'review', 'profile'].includes(route) ? route : 'idea';
 }
 
 export function setRoute(route, { push = true } = {}) {

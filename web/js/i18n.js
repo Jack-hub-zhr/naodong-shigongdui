@@ -6,6 +6,7 @@ export const EN = {
   // chrome
   '工作台': 'Workspace',
   '新建项目': 'New project',
+  '历史项目': 'History',
   '我的': 'Profile',
   '项目': 'Projects',
   '当前项目': 'Current project',
@@ -36,6 +37,13 @@ export const EN = {
   '5 名成员 · 0 名作业中 · 待命中': '5 members · idle',
   '5 名成员 · 0 名作业中 · 服务在线': '5 members · online',
   '还没有项目。写一句想法，团队会把它做出来。': 'No projects yet.',
+  '还没有历史项目。写一句想法，团队会把它做出来。': 'No projects yet. One line starts the crew.',
+  '这一类暂时没有项目。': 'Nothing in this filter yet.',
+  '所有做过的项目，按时间排。点开接着做，或看成品。': 'Everything you have made, newest first. Open to continue or see the result.',
+  '全部': 'All',
+  '进行中': 'Active',
+  '已交付': 'Delivered',
+  '＋ 新建项目': '+ New project',
 
   // home
   '说一句，': 'Say it.',
@@ -294,6 +302,8 @@ Object.assign(EN, {
 const ROLE_EN = { '统筹者': 'Lead', '策划者': 'Planner', '编程者': 'Builder', '检查者': 'Checker', '打磨者': 'Polisher' };
 
 PATTERNS.push(
+  [/^(\d+) 个项目$/, '$1 projects'],
+  [/^(\d+) 个在此筛选$/, '$1 in this filter'],
   [/^成品 · (.+)$/, 'Result · $1'],
   [/^通过版 · 第 (\d+) 轮$/, 'Passed · Round $1'],
   [/^通过版 · (\d+) 项检查全过$/, 'Passed · all $1 checks'],

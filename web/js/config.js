@@ -24,6 +24,7 @@ export const ICONS = {
   newProject: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.8 18h6"/><path d="M9.8 21h4"/><path d="M11.8 3a5.8 5.8 0 0 0-3.3 10.5c.5.4.8 1 .8 1.6V16h5v-.9c0-.6.3-1.2.8-1.6A5.8 5.8 0 0 0 11.8 3Z"/><path d="M20.2 2.8v5.4M17.5 5.5h5.4" stroke-width="2"/></svg>',
   build: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V9l6-4 6 4v12"/><path d="M10 21v-6h4v6"/></svg>',
   review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>',
   profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M19 5l-1.5 1.5M5 19l1.5-1.5M19 19l-1.5-1.5"/></svg>',
@@ -101,8 +102,8 @@ export const RECIPES = [
 ];
 
 export const COPY = {
-  nav: { idea: '新建项目', build: '项目', review: '项目', profile: '我的' },
-  navHint: { idea: '新建项目与最近记录', build: '当前项目', review: '需要你确认', profile: '设置与记录' },
+  nav: { idea: '新建项目', history: '历史项目', build: '项目', review: '项目', profile: '我的' },
+  navHint: { idea: '新建项目与最近记录', history: '所有项目与成品', build: '当前项目', review: '需要你确认', profile: '设置与记录' },
   breadcrumb: '工作台',
   title: {
     idea: '说一句，五个人把它做出来',
@@ -114,6 +115,7 @@ export const COPY = {
     idea: '一句话说做什么、给谁。团队拆解、试跑、修正，关键处只问一次。',
     build: '',
     review: '一个项目一页到底：正在做、要不要你、成品都在这里。',
+    history: '所有做过的项目，按时间排。点开接着做，或看成品。',
     profile: '账号、外观、历史。项目跟账号走。',
   },
   placeholder: '想做什么？给谁用？',
