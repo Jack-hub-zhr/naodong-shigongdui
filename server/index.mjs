@@ -328,10 +328,11 @@ async function serveStatic(req, res, pathname) {
 
   const type = MIME_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
   const isHtml = type.startsWith('text/html');
-  const isRuntime = type.includes('javascript') || type.startsWith('text/css');
   res.writeHead(200, {
     'Content-Type': type,
-    'Cache-Control': isHtml ? 'no-cache' : isRuntime ? 'public, max-age=60, must-revalidate' : 'public, max-age=31536000, immutable',
+    // 所有 js/css 的引用都带 ?v=<版本>（构建脚本会给模块内部 import 也补上），
+    // 所以可以放心长期缓存：换版本号即自动失效，省掉重复访问时每个 ~1s 的往返。
+    'Cache-Control': isHtml ? 'no-cache' : 'public, max-age=31536000, immutable',
     'X-Content-Type-Options': 'nosniff',
   });
   if (req.method === 'HEAD') {
