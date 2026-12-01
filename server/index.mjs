@@ -1,4 +1,5 @@
 import http from 'node:http';
+import https from 'node:https';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { complete as completeModel, modelsStatus, primaryModel, OVH_KEYED, KEYED_CONFIGURED } from './models.mjs';
@@ -433,3 +434,28 @@ server.keepAliveTimeout = 5_000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`API server listening on port ${PORT}`);
 });
+
+// ── 评审期暖机（12-01 ~ 12-06）────────────────────────────────────────────
+// Render 免费实例连续 15 分钟没有外部请求就会休眠，再冷启动要 10~17 秒。
+// 评审期本来就要求 24 小时在线，所以这段时间每 10 分钟探一次自己的公网
+// /healthz，把休眠计时器按住；过了窗口自动停，回到按需休眠，不再吃额度。
+// 关闭方式：设 WARM_WINDOW=0，或把 WARM_WINDOW_UNTIL 改到过去。
+if (process.env.WARM_WINDOW !== '0') {
+  const until = Date.parse(process.env.WARM_WINDOW_UNTIL || '2026-12-06T23:59:59+08:00');
+  const self = process.env.RENDER_EXTERNAL_URL || '';
+  if (Number.isFinite(until) && Date.now() < until && /^https:\/\//.test(self)) {
+    const url = self.replace(/\/+$/, '') + '/healthz';
+    const beat = () => {
+      try {
+        const mod = url.startsWith('https:') ? https : http;
+        const req = mod.request(url, { method: 'GET', timeout: 20_000 }, (r) => r.resume());
+        req.on('timeout', () => req.destroy());
+        req.on('error', () => {});
+        req.end();
+      } catch {}
+    };
+    setTimeout(beat, 30_000);
+    setInterval(beat, 10 * 60_000).unref();
+    console.log(`[warm] 评审期暖机已开启 -> ${url}，截止 ${new Date(until).toISOString()}`);
+  }
+}
