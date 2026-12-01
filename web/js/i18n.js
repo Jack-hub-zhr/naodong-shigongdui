@@ -246,13 +246,85 @@ const PATTERNS = [
   [/^(.+) · 稍后继续$/, '$1 · Paused'],
 ];
 
+// project page & handoff copy
+Object.assign(EN, {
+  '可以打开、导出、分享，也可以再做一版': 'Open, export, share, or run another version',
+  '功能过了，交给你收字、收色、收动效': 'Checks passed. Polishing type, color and motion for you',
+  '已自测，交给你逐条检查': 'Self-tested. Yours to check item by item',
+  '已拍板的方案': 'Chosen options',
+  '两个都能用，差别写在方案里': 'Both work; the difference is in the notes',
+  '等统筹者整理成给你确认的方案': 'Lead is assembling the options for you',
+  '成品': 'Result',
+  '历史版本': 'Versions',
+  '回到这版': 'Restore this',
+  '做了什么': 'What changed',
+  '对照原话，含一条隐性偏好': 'Mapped to your line, incl. one implicit preference',
+  '你最初的原话': 'Your original line',
+  '显性要求 · 已满足': 'Explicit asks · met',
+  '已实现，打开成品即可直接使用': 'Done — open the result and use it',
+  '你没明说的偏好': 'What you did not say',
+  '隐性偏好 · 已补': 'Implicit · covered',
+  '已拍板': 'Decided',
+  '待你确认': 'Waiting for you',
+  '现在轮到你': 'Your turn',
+  '团队已停在这里，选完就继续': 'The team stopped here; pick and it continues',
+  '让团队再试一版': 'Ask for another version',
+  '就按所选方案继续': 'Continue with my pick',
+  '选择会写回团队，只在关键分叉停一次': 'Your pick is written back; it stops only at real forks',
+  '等你拍板': 'Needs your call',
+  '方案': 'Option',
+  '当前版本': 'Current result',
+  '打开成品': 'Open result',
+  '导出': 'Export',
+  '分享': 'Share',
+  '再做一版': 'Run another version',
+  '撤回确认': 'Undo delivery',
+  '过程记录': 'Activity log',
+  '团队交接': 'Handoffs',
+  '团队聊天': 'Team chat',
+  '说一句，团队会真的回复': 'Say something — the team really answers',
+  '发送': 'Send',
+  '暂停任务': 'Pause task',
+  '删除任务': 'Delete task',
+  '当前任务': 'Current task',
+  '更多记录': 'More',
+  '做了什么．': 'What changed',
+});
+
+const ROLE_EN = { '统筹者': 'Lead', '策划者': 'Planner', '编程者': 'Builder', '检查者': 'Checker', '打磨者': 'Polisher' };
+
+PATTERNS.push(
+  [/^成品 · (.+)$/, 'Result · $1'],
+  [/^通过版 · 第 (\d+) 轮$/, 'Passed · Round $1'],
+  [/^通过版 · (\d+) 项检查全过$/, 'Passed · all $1 checks'],
+  [/^第 (\d+) 轮版本 · (.+)$/, 'Round $1 build · $2'],
+  [/^第 (\d+) 轮 · 第 (\d+) 版 · 当前$/, 'Round $1 · v$2 · current'],
+  [/^第 (\d+) 轮 · 第 (\d+) 版$/, 'Round $1 · v$2'],
+  [/^第 (\d+) 轮 · (.+) · (.+)$/, 'Round $1 · $2 · $3'],
+  [/^选择卡 · (\d+) 个方案$/, 'Decision · $1 options'],
+  [/^按已拍板方案调整：(.+)$/, 'Applied: $1'],
+  [/^第 (\d+) 个选择 \/ (\d+)$/, 'Choice $1 / $2'],
+  [/^To (统筹者|策划者|编程者|检查者|打磨者) Done$/, (m, r) => `To ${ROLE_EN[r] || 'crew'} done`],
+  [/^To (统筹者|策划者|编程者|检查者|打磨者)$/, (m, r) => `To ${ROLE_EN[r] || 'crew'}`],
+  [/^交付给 (统筹者|策划者|编程者|检查者|打磨者)(.*)$/, (m, r, tail) => `Handed to ${ROLE_EN[r] || 'crew'}${tail}`],
+  [/^第 (\d+) 轮版本 · 自测通过$/, 'Round $1 build · self-tested'],
+  [/^(.+) · 第 (\d+) 轮$/, '$1 · Round $2'],
+);
+
 function core(text) {
   if (text == null) return text;
   if (current !== 'en') return text;
-  if (EN[text] != null) return EN[text];
-  for (const [re, to] of PATTERNS) {
-    if (re.test(text)) return text.replace(re, to);
+  let cur = text;
+  for (let pass = 0; pass < 3; pass++) {
+    if (EN[cur] != null) { cur = EN[cur]; break; }
+    let hit = false;
+    for (const [re, to] of PATTERNS) {
+      if (re.test(cur)) { cur = cur.replace(re, to); hit = true; break; }
+    }
+    if (!hit) break;
   }
+  if (cur !== text) return cur;
+  text = cur;
   const rounds = text.replace(/^\/ 最多 (\d+) 轮$/, '/ max $1 rounds');
   if (rounds !== text) return rounds;
   const tag = text.replace(/^(工具|展示|游戏|文档|网页) · /, (m, k) => ({ 工具: 'Tool', 展示: 'Showcase', 游戏: 'Game', 文档: 'Doc', 网页: 'Page' }[k] + ' · '));
@@ -286,9 +358,11 @@ function syncObserver() {
 }
 
 export function setLang(lang) {
+  const prev = current;
   current = lang === 'en' ? 'en' : 'zh';
   if (typeof document !== 'undefined') document.documentElement.lang = current === 'en' ? 'en' : 'zh-CN';
   syncObserver();
+  if (prev === 'en' && current === 'zh' && typeof document !== 'undefined') restoreDOM(document.body);
 }
 
 export function getLang() {
@@ -322,14 +396,36 @@ export function translateDOM(root = document.body) {
   for (const node of nodes) {
     const parent = node.parentElement;
     if (!parent || SKIP.has(parent.tagName) || parent.closest('[data-no-i18n]')) continue;
-    node.nodeValue = translateText(node.nodeValue);
+    const zh = node.__fcZh != null ? node.__fcZh : node.nodeValue;
+    if (node.__fcZh == null) node.__fcZh = zh;
+    const next = translateText(zh);
+    if (node.nodeValue !== next) node.nodeValue = next;
   }
   const els = root.querySelectorAll ? root.querySelectorAll('*') : [];
   for (const el of els) {
     if (['SCRIPT', 'STYLE', 'CODE', 'PRE'].includes(el.tagName) || el.closest('[data-no-i18n]')) continue;
     for (const attr of ATTRS) {
-      const v = el.getAttribute?.(attr);
-      if (v) el.setAttribute(attr, translateText(v).trim());
+      const cur = el.getAttribute?.(attr);
+      if (!cur) continue;
+      const store = (el.__fcZhAttr ||= {});
+      if (store[attr] == null) store[attr] = cur;
+      const next = translateText(store[attr]).trim();
+      if (cur !== next) el.setAttribute(attr, next);
     }
+  }
+}
+
+export function restoreDOM(root = document.body) {
+  if (!root) return;
+  const doc = root.ownerDocument || document;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())) {
+    if (n.__fcZh != null) n.nodeValue = n.__fcZh;
+  }
+  const els = root.querySelectorAll ? root.querySelectorAll('*') : [];
+  for (const el of els) {
+    if (!el.__fcZhAttr) continue;
+    for (const attr of Object.keys(el.__fcZhAttr)) el.setAttribute(attr, el.__fcZhAttr[attr]);
   }
 }

@@ -9,8 +9,14 @@ export const BRAND = {
 
 export const LOGO_SVG = `
 <svg viewBox="0 0 32 32" aria-hidden="true">
-  <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="#F6B84A"/>
-  <path d="M10 8.5h13v4.2H15v3.2h6.4V20H15v6h-5z" fill="#1A1917"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="9.5" fill="#15171C"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="9.5" fill="none" stroke="rgba(255,255,255,.10)"/>
+  <g fill="#F4F1E9">
+    <rect x="8.6" y="8.2" width="11.4" height="3.5" rx="1.75"/>
+    <rect x="8.6" y="14.25" width="7.8" height="3.5" rx="1.75"/>
+  </g>
+  <rect x="8.6" y="20.3" width="4.6" height="3.5" rx="1.75" fill="#F4F1E9"/>
+  <path d="M23.1 17.2l3.1 3.1-3.1 3.1-3.1-3.1z" fill="#E8B33B"/>
 </svg>`;
 
 export const ICONS = {
@@ -86,9 +92,12 @@ export const TAGS = [
 ];
 
 export const RECIPES = [
-  '做一个 60 秒内能玩一局的节奏小游戏',
-  '把我每天要写的日报，变成一个自动整理的工具',
-  '给独立咖啡店做一个能直接发朋友圈的单页',
+  { text: '做一个 60 秒内能玩一局的节奏小游戏', tag: '小游戏', style: 'product' },
+  { text: '把我每天要写的日报，变成一个自动整理的工具', tag: '工具', style: 'product' },
+  { text: '给独立咖啡店做一个能直接发朋友圈的单页', tag: '页面', style: 'editorial' },
+  { text: '做一个能记录每天喝水与步数的健康看板', tag: '工具', style: 'product' },
+  { text: '把班级值日表和作业提醒合成一个自动化面板', tag: '自动化', style: 'swiss' },
+  { text: '给学校科技节做一个可报名的活动落地页', tag: '页面', style: 'editorial' },
 ];
 
 export const COPY = {

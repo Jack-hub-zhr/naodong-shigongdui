@@ -494,9 +494,11 @@ function renderAll() {
 
 // view: idea
 function recipeList() {
-  return RECIPES.map((text, i) => `
+  return RECIPES.map((r, i) => `
     <button class="recipe" data-recipe="${i}" type="button">
-      <span class="no">0${i + 1}</span><span>${esc(text)}</span>
+      <span class="no">0${i + 1}</span>
+      <span class="recipe-text">${esc(r.text)}</span>
+      <span class="recipe-tag">${esc(tagLabel(r.tag))}</span>
     </button>`).join('');
 }
 
@@ -510,6 +512,7 @@ function statusPillOf(item) {
 }
 
 function ideaHtml() {
+  const en = getLang() === 'en';
   const p = state.project;
   const agents = deriveAgents(p);
   const online = state.heartbeat.ok !== false;
@@ -524,7 +527,7 @@ function ideaHtml() {
   </a>
   <p class="page-lead">${COPY.lead.idea}</p>
 
-  <div class="promise-row"><span class="dot ok"></span><span>预计 2–5 分钟</span><span>·</span><span>最多 3 轮</span><span>·</span><span>关键处最多问 3 次</span></div>
+  <div class="promise-row"><span class="dot ok"></span><span>${en ? '2–5 min' : '预计 2–5 分钟'}</span><span>·</span><span>${en ? 'max 3 rounds' : '最多 3 轮'}</span><span>·</span><span>${en ? 'asks at most 3 times' : '关键处最多问 3 次'}</span></div>
   <p class="budget-note">${COPY.budgetNote}</p>
 
   <div class="idea-grid">
@@ -1015,7 +1018,7 @@ function buildHtml() {
     <div class="meta-row">
       <span><b>${roundLabel(p)}</b> / 最多 ${p.maxRound || 3} 轮</span>
       <span>更新 <b data-rel="${p.updatedAt}">${rel(p.updatedAt)}</b></span>
-      ${p.artifact ? `<span>当前版本 <b>${(p.artifact.html.length / 1024).toFixed(1)} KB</b></span><button class="btn small" id="open-artifact" type="button">打开预览 ↗</button>` : ''}
+      ${p.artifact ? `<span>当前版本 <b>${(p.artifact.html.length / 1024).toFixed(1)} KB</b></span>` : ''}
     </div>
     ${deliverActions(p)}
     ${taskControls(p)}
@@ -1130,7 +1133,7 @@ function previewCard(p, opts = {}) {
     <div class="preview-head">
       <h3>${compact ? '当前版本' : '成品'}</h3>${pill(compact ? '待你确认' : '已交付', compact ? 'wait' : 'ok')}
       <span class="meta" style="font-size:10.5px;color:var(--text-3)">第 ${a.round} 轮 · ${formatDateTime(a.createdAt)} · ${(a.html.length / 1024).toFixed(1)} KB</span>
-      <span class="act">${compact ? `<button class="btn small" id="open-artifact" type="button">打开</button>` : ''}</span>
+      <span class="act">${compact ? `<button class="btn small" data-open-artifact type="button">打开</button>` : ''}</span>
     </div>
     ${versions.length > 1 ? `<div class="version-row"><span>历史版本</span>${versions.map((v) => `<span class="version-item"><button class="version-chip" data-version="${v.createdAt}" type="button">第 ${v.round} 轮${(v.revision || 1) > 1 ? ` · 第 ${v.revision} 版` : ''}${v.createdAt === a.createdAt ? ' · 当前' : ''}</button>${v.createdAt === a.createdAt ? '' : `<button class="version-restore" data-restore-version="${v.createdAt}" type="button">回到这版</button>`}</span>`).join('')}</div>` : ''}
     <div class="preview-body">
@@ -1250,21 +1253,21 @@ function markGuideSeen() {
 function guideHtml() {
   const en = state.lang === 'en';
   const steps = en ? [
-    { no: '01', title: 'One line to start', body: 'Say what and for whom. Pick a tag and style, then start. Projects live in the left rail—or Profile on mobile.', fig: 'home', cap: 'Home: one input, projects in the rail.' },
-    { no: '02', title: 'Four stages, automatic', body: 'Plan → Build → Check → Ship. It stops only when it needs you.', fig: 'project', cap: 'Project: stage, round and team in one view.' },
-    { no: '03', title: 'Pick one option', body: 'Two viable paths. Choose one, then the team continues.', fig: 'decision', cap: 'Decision: pick both to continue.' },
+    { no: '01', title: 'One line to start', body: 'Say what and for whom. Pick a tag and style, then start. Projects live in the left rail—or Profile on mobile.', fig: 'home', cap: 'Home: one line, six starters, history in the rail.' },
+    { no: '02', title: 'Four stages, automatic', body: 'Plan → Build → Check → Ship. It stops only when it needs you.', fig: 'project', cap: 'Project: stages, handoffs and versions at a glance.' },
+    { no: '03', title: 'Pick one option', body: 'Two viable paths. Choose one, then the team continues.', fig: 'decision', cap: 'Decision: both work—pick one to continue.' },
     { no: '04', title: 'Every handoff is logged', body: 'See who gave what to whom, latest first.' },
-    { no: '05', title: 'Chat changes the build', body: 'Message the team; new requirements join the next round.', fig: 'chat', cap: 'Chat: real replies, real changes.' },
+    { no: '05', title: 'Chat changes the build', body: 'Message the team; new requirements join the next round.', fig: 'chat', cap: 'Chat: real replies, and new asks join the next round.' },
     { no: '06', title: 'Open, export, share, redo', body: 'Open or export the result, share it, or run another version. Undo within 10 minutes.' },
-    { no: '07', title: 'Account, theme, history', body: 'Projects follow your account. Theme switches instantly, no toast. History: left rail on desktop, Profile on mobile.', fig: 'profile', cap: 'Profile: account, theme, service.' },
+    { no: '07', title: 'Account, theme, history', body: 'Projects follow your account. Theme switches instantly, no toast. History: left rail on desktop, Profile on mobile.', fig: 'profile', cap: 'Profile: account, theme, service and version.' },
   ] : [
-    { no: '01', title: '一句话开工', body: '写清做什么、给谁。选标签和风格，开始制作。历史项目在左栏；手机在“我的”。', fig: 'home', cap: '首页：一个输入框，历史在左栏。' },
-    { no: '02', title: '四阶段自动走', body: '明确 → 制作 → 检查 → 交付。只在“需要你确认”时停下。', fig: 'project', cap: '项目页：阶段、轮次、团队一屏看清。' },
-    { no: '03', title: '二选一就继续', body: '团队给两条可行方案，选一个就往下走。', fig: 'decision', cap: '确认卡：两项都选后继续。' },
+    { no: '01', title: '一句话开工', body: '写清做什么、给谁。选标签和风格，开始制作。历史项目在左栏；手机在“我的”。', fig: 'home', cap: '首页：一句想法，六个起点，历史在左栏。' },
+    { no: '02', title: '四阶段自动走', body: '明确 → 制作 → 检查 → 交付。只在“需要你确认”时停下。', fig: 'project', cap: '项目页：四阶段、交接、版本一屏看清。' },
+    { no: '03', title: '二选一就继续', body: '团队给两条可行方案，选一个就往下走。', fig: 'decision', cap: '确认卡：两个方案都能用，选一个就继续。' },
     { no: '04', title: '交接有记录', body: '每次交接记录谁给谁、交了什么，最新在上。' },
-    { no: '05', title: '聊天能改需求', body: '对团队说一句，新要求会进入下一轮。', fig: 'chat', cap: '聊天：真回复，也能改需求。' },
+    { no: '05', title: '聊天能改需求', body: '对团队说一句，新要求会进入下一轮。', fig: 'chat', cap: '聊天：说一句团队真会回，新要求进下一轮。' },
     { no: '06', title: '成品可带走', body: '打开、导出、分享、再做一版；10 分钟内可撤回。' },
-    { no: '07', title: '账号、外观、历史', body: '登录后项目跟账号走。外观即切即生效，无弹窗。历史：桌面左栏，手机这里。', fig: 'profile', cap: '我的页：账号、外观、服务。' },
+    { no: '07', title: '账号、外观、历史', body: '登录后项目跟账号走。外观即切即生效，无弹窗。历史：桌面左栏，手机这里。', fig: 'profile', cap: '我的页：账号、外观、服务与版本。' },
   ];
   return `<div class="guide-scrim" data-guide-close></div>
   <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
@@ -1282,7 +1285,7 @@ function guideHtml() {
         <div>
           <h3>${st.title}</h3>
           <p>${st.body}</p>
-          ${st.fig && !en ? `<figure><a href="/assets/guide/${st.fig}.webp" target="_blank" rel="noreferrer"><img src="/assets/guide/${st.fig}.webp" alt="${st.cap}" loading="lazy"></a><figcaption>${st.cap}</figcaption></figure>` : ''}
+          ${st.fig ? `<figure><a href="/assets/guide/${st.fig}.webp" target="_blank" rel="noreferrer"><img src="/assets/guide/${st.fig}.webp" alt="${st.cap}" loading="lazy"></a><figcaption>${st.cap}</figcaption></figure>` : ''}
         </div>
       </section>`).join('')}
     </div>
@@ -1581,10 +1584,17 @@ document.addEventListener('click', (ev) => {
 
   const recipe = ev.target.closest('[data-recipe]');
   if (recipe) {
-    const text = RECIPES[Number(recipe.dataset.recipe)] || '';
+    const rec = RECIPES[Number(recipe.dataset.recipe)];
+    if (!rec) return;
+    const text = typeof rec === 'string' ? rec : rec.text;
     state.draft = text;
+    if (typeof rec === 'object') {
+      if (rec.tag) state.tag = rec.tag;
+      if (rec.style) state.style = rec.style;
+    }
     const input = document.getElementById('composer-input');
     if (input) { input.value = text; input.focus(); }
+    render();
     return;
   }
 
@@ -1734,7 +1744,7 @@ document.addEventListener('click', (ev) => {
   if (ev.target.closest('#reject-plan')) { rejectPlan(); return; }
   if (ev.target.closest('#escalate-retry')) { escalateRetry(); return; }
   if (ev.target.closest('#escalate-accept')) { escalateAccept(); return; }
-  if (ev.target.closest('#open-artifact')) { openArtifact(); return; }
+  if (ev.target.closest('#open-artifact') || ev.target.closest('[data-open-artifact]')) { openArtifact(); return; }
   if (ev.target.closest('#export-artifact')) { exportArtifact(); return; }
   if (ev.target.closest('#share-artifact')) { shareArtifact(); return; }
   if (ev.target.closest('#another-version')) { anotherVersion(); return; }

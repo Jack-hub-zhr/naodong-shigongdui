@@ -474,48 +474,57 @@ function agentState(p) {
 }
 
 export function agentAction(p, key, st) {
+  const en = getLang() === 'en';
   if (!p) {
     return {
-      orch: '等待新项目',
-      product: '等统筹者派工',
-      builder: '等策划者写规格',
-      reviewer: '等产物，产物到了逐项检查',
-      pleaser: '交付后做最后一公里打磨',
-    }[key] || '待命';
+      orch: en ? 'Waiting for a project' : '等待新项目',
+      product: en ? 'Waits for Lead' : '等统筹者派工',
+      builder: en ? 'Waits for spec' : '等策划者写规格',
+      reviewer: en ? 'Waits for output, checks each' : '等产物，产物到了逐项检查',
+      pleaser: en ? 'Final polish after checks' : '交付后做最后一公里打磨',
+    }[key] || (en ? 'Standby' : '待命');
   }
   if (p.status === 'PAUSED') {
-    return `稍后继续 · ${pauseReasonText(p).short}`;
+    return en ? `Paused · ${pauseReasonText(p).short}` : `稍后继续 · ${pauseReasonText(p).short}`;
   }
   const round = Math.max(0, p.round);
-  const when = round ? `第 ${round} 轮` : '准备第 1 轮';
+  const when = en ? (round ? `Round ${round}` : 'Round 1') : (round ? `第 ${round} 轮` : '准备第 1 轮');
+  const failedN = p.report?.findings?.filter((f) => !f.passed).length || 0;
+  const firstFail = p.failedIds?.slice(0, 2).join(' / ') || (en ? 'failed items' : '未通过项');
   const map = {
     orch: {
-      thinking: p.phase === 'plan' ? '正在拆成 4 个场景，定 3 轮上限' : `监督${when}：谁交了什么，下一步给谁`,
-      blocked: p.awaitReason === 'escalate' ? '同一问题连续失败，等你定方向' : '需要你选一个版本',
-      done: '已交付，等你打开或再做一版',
-      standby: '等待新项目',
+      thinking: p.phase === 'plan'
+        ? (en ? 'Splitting into 4 scenes, capping at 3 rounds' : '正在拆成 4 个场景，定 3 轮上限')
+        : (en ? `Overseeing ${when}: who handed what to whom` : `监督${when}：谁交了什么，下一步给谁`),
+      blocked: p.awaitReason === 'escalate'
+        ? (en ? 'Same issue failed twice — needs your call' : '同一问题连续失败，等你定方向')
+        : (en ? 'Needs your pick' : '需要你选一个版本'),
+      done: en ? 'Delivered. Open or request a new version.' : '已交付，等你打开或再做一版',
+      standby: en ? 'Waiting for a project' : '等待新项目',
     },
     product: {
-      working: `${when} · 把这句话拆成 4 条验收标准`,
-      done: '交给编程者：4 条验收标准 + 1 个关键分叉',
-      standby: '等统筹者派工',
+      working: en ? `${when} · Turning this into 4 acceptance criteria` : `${when} · 把这句话拆成 4 条验收标准`,
+      done: en ? 'To Builder: 4 criteria + 1 decision' : '交给编程者：4 条验收标准 + 1 个关键分叉',
+      standby: en ? 'Waits for Lead' : '等统筹者派工',
     },
     builder: {
       working: p.phase === 'rework' || (p.reworkOrder && p.phase === 'build')
-        ? `${when}修正 · 修掉 ${p.failedIds?.slice(0, 2).join(' / ') || '未通过项'}`
-        : `${when}产出 · 先跑一遍再交出去`,
-      done: `交给检查者：${when} HTML`,
-      standby: '等策划者写规格',
+        ? (en ? `${when} fix · ${firstFail}` : `${when}修正 · 修掉 ${firstFail}`)
+        : (en ? `${when} build · tests before handoff` : `${when}产出 · 先跑一遍再交出去`),
+      done: en ? `To Checker: ${when} HTML` : `交给检查者：${when} HTML`,
+      standby: en ? 'Waits for spec' : '等策划者写规格',
     },
     reviewer: {
-      reviewing: '逐条跑 12 项检查，只列必改项',
-      done: p.report?.passed ? '交给统筹者：12 项全通过' : `交给统筹者：${p.report?.findings?.filter((f) => !f.passed).length || 0} 项未通过`,
-      standby: '等产物，产物到了逐项检查',
+      reviewing: en ? 'Running 12 checks, listing only blockers' : '逐条跑 12 项检查，只列必改项',
+      done: p.report?.passed
+        ? (en ? 'To Lead: all 12 passed' : '交给统筹者：12 项全通过')
+        : (en ? `To Lead: ${failedN} failed` : `交给统筹者：${failedN} 项未通过`),
+      standby: en ? 'Waits for output, checks each' : '等产物，产物到了逐项检查',
     },
     pleaser: {
-      working: '收字号、收颜色、补一次得分动效',
-      done: '交给你：成品 + 做了什么',
-      standby: '功能通过后进入最后一公里',
+      working: en ? 'Tuning type, color, one scoring motion' : '收字号、收颜色、补一次得分动效',
+      done: en ? 'To you: result + notes' : '交给你：成品 + 做了什么',
+      standby: en ? 'Final polish after checks' : '功能通过后进入最后一公里',
     },
   };
   return (map[key] && map[key][st]) || '';
@@ -581,13 +590,14 @@ export function workingCount(agents) {
 }
 
 export function pauseReasonText(p) {
+  const en = getLang() === 'en';
   const map = {
-    QUOTA: { short: '额度不足', long: '上游额度不足' },
-    NO_PROVIDER: { short: '服务连接不可用', long: '当前服务连接不可用' },
-    ERROR: { short: '服务连接故障', long: '服务连接暂时故障' },
-    NETWORK: { short: '网络异常', long: '网络异常' },
+    QUOTA: en ? { short: 'Out of quota', long: 'Upstream quota exhausted' } : { short: '额度不足', long: '上游额度不足' },
+    NO_PROVIDER: en ? { short: 'Service unavailable', long: 'No live route right now' } : { short: '服务连接不可用', long: '当前服务连接不可用' },
+    ERROR: en ? { short: 'Service error', long: 'Upstream error, retrying' } : { short: '服务连接故障', long: '服务连接暂时故障' },
+    NETWORK: en ? { short: 'Network', long: 'Network glitch' } : { short: '网络异常', long: '网络异常' },
   };
-  return map[p?.pausedReason] || { short: '已暂停', long: '已暂停' };
+  return map[p?.pausedReason] || (en ? { short: 'Paused', long: 'Paused' } : { short: '已暂停', long: '已暂停' });
 }
 
 // time format

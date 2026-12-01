@@ -427,6 +427,13 @@ input, textarea { font: inherit; color: inherit; }
 }
 .recipe:hover { border-color: var(--line-strong); color: var(--text); }
 .recipe .no { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--text-3); padding-top: 2px; }
+.recipe-text { flex: 1 1 auto; }
+.recipe-tag {
+  flex: 0 0 auto; align-self: flex-start; margin-top: 1px;
+  font-size: 11px; line-height: 1.6; padding: 0 7px; border-radius: 999px;
+  color: var(--text-3); border: 1px solid var(--line); background: transparent;
+  white-space: nowrap;
+}
 
 .flow-strip {
   display: flex; align-items: center; gap: 12px;
@@ -2278,3 +2285,8 @@ body { background: var(--canvas); font-size: 15px; }
   .model-credit span { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .model-credit { transition: none; } }
+
+/* wide screens already show the crew column, so the topbar trigger is redundant */
+@media (min-width: 1180px) {
+  #open-crew { display: none; }
+}
