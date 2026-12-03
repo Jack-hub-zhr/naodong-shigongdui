@@ -792,3 +792,98 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .sheet-close:hover { background: var(--fill-1); }
 .sheet-body { padding: 4px 16px 12px; }
 .sheet .agent-grid { gap: 8px; }
+
+/* ---------- 19. Radius pass: pills for controls, one curvature for icon tiles ---------- */
+:root {
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 30px;
+  --r-icon: 13px;
+  --r-pill: 999px;
+}
+
+/* buttons, chips, toggles: capsule */
+.btn,
+.btn.small,
+.btn.primary,
+.btn.ghost,
+.layout-toggle,
+.search-pill,
+.chip,
+.chip-mini,
+.pill,
+.status-chip,
+.style-chip,
+.back-link,
+#delete-task,
+.sheet-close,
+.composer-foot .btn,
+.tabbar button,
+.tabbar button[aria-current="page"] {
+  border-radius: var(--r-pill);
+}
+
+/* segmented controls: capsule track + capsule thumb (3px inset so the curves stay concentric) */
+.seg-full, .segmented, .history-tabs,
+.history-page .history-tabs,
+.setting-row .seg-inline {
+  border-radius: var(--r-pill);
+  padding: 3px;
+}
+.seg-full button, .segmented button, .history-tabs button,
+.history-page .history-tabs button,
+.history-page .history-tabs button[aria-selected="true"],
+.setting-row .seg-inline button {
+  border-radius: var(--r-pill);
+}
+
+/* icon tiles: identical corner radius across 26 / 30 / 34 / 44 */
+.brand-mark,
+.icon-btn,
+.agent-avatar,
+.agent-card .avatar,
+.logo-mini,
+.crew-trigger,
+.nav-item svg,
+.tabbar .badge-dot {
+  border-radius: var(--r-icon);
+}
+.icon-btn { width: 32px; height: 32px; }
+.icon-btn svg { width: 17px; height: 17px; }
+
+/* floating tab bar: capsule shell, capsule items */
+.tabbar { border-radius: var(--r-pill); padding: 5px; }
+.tabbar button { border-radius: var(--r-pill); }
+
+/* panels follow the bigger tiers */
+.sheet { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+.composer, .panel, .crew, .recipe-list, .group, .history-page .history-body { border-radius: var(--r-lg); }
+
+/* keep avatar identity circles round */
+.account-btn .avatar, .account-avatar { border-radius: 50%; }
+
+@media (max-width: 760px) {
+  .icon-btn, .crew-trigger { width: var(--tap); height: var(--tap); border-radius: var(--r-icon); }
+  .composer-foot .btn { border-radius: var(--r-pill); }
+  .tabbar { border-radius: var(--r-pill); }
+  .sheet { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+}
+
+/* one curvature for every icon tile, incl. identity tiles; pills stay pills */
+.account-avatar, .account-btn .avatar, .agent-card .avatar, .brand-mark, .logo-mini { border-radius: var(--r-icon); }
+
+/* compact toolbar: the search control stops being a lone circle, it joins the icon row */
+@media (max-width: 1080px) {
+  .search-pill { background: transparent; border-color: transparent; box-shadow: none; width: 32px; height: 32px; border-radius: var(--r-icon); }
+  .search-pill:hover { background: var(--fill-2); }
+  .icon-btn, .crew-trigger { border-radius: var(--r-icon); }
+}
+@media (max-width: 760px) {
+  .search-pill { width: var(--tap); height: var(--tap); border-radius: var(--r-icon); }
+  .account-btn .avatar { width: 30px; height: 30px; border-radius: var(--r-icon); }
+}
+
+/* sidebar rows adopt the same capsule language as buttons */
+.nav-item { border-radius: var(--r-pill); min-height: 42px; padding: 0 14px; }
+.nav-item.active { background: var(--nav-active); }
