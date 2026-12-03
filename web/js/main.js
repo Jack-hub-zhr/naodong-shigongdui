@@ -301,10 +301,6 @@ function renderRail() {
       <button class="nav-item ${state.route === 'profile' ? 'active' : ''}" data-nav="profile" type="button" aria-current="${state.route === 'profile' ? 'page' : 'false'}">
         ${ICONS.profile}<span>我的</span>
       </button>
-    </div>
-    <div class="rail-foot">
-      <div class="row"><span class="dot ${agents.some((a) => ['working', 'thinking', 'reviewing'].includes(a.state)) ? 'run' : 'ok'}"></span>服务在线</div>
-      <div class="row"><span>${workingCount(agents)} 名成员在忙</span></div>
     </div>`;
 }
 
@@ -332,6 +328,7 @@ function renderTopbar() {
     </button>
     <div class="crumbs">${crumbsHtml()}</div>
     <div class="topbar-actions">
+      <span class="status-chip"><span class="dot ${agents.some((a) => ['working', 'thinking', 'reviewing'].includes(a.state)) ? 'run' : 'ok'}"></span>${agents.some((a) => ['working', 'thinking', 'reviewing'].includes(a.state)) ? workingCount(agents) + ' 人在忙' : '服务在线'}</span>
       <button class="search-pill" id="open-palette" type="button" aria-label="搜索与命令">
         ${ICONS.search}<span>搜索</span><kbd>⌘K</kbd>
       </button>
@@ -525,7 +522,7 @@ function ideaHtml() {
   const styleKey = state.style || 'product';
   const style = STYLES.find((x) => x.key === styleKey) || STYLES[2];
   return `
-  <div class="eyebrow">01 <i>·</i> 项目</div>
+  <div class="eyebrow">${tr('工作台 · 新建项目', 'Workspace · New project')}</div>
   <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
   <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener" aria-label="DeepSeek · 由大肥鱼为您服务">
     <img src="assets/deepseek-logo.svg" alt="DeepSeek" width="143" height="23">
@@ -572,7 +569,7 @@ function ideaHtml() {
       <div class="aside-title">${COPY.recipesTitle}</div>
       <div class="recipe-list recipes">${recipeList()}</div>
       <div class="team-mini">
-        <div class="aside-title" style="margin-top:18px">这五个人怎么接</div>
+        <div class="aside-title" style="margin-top:18px">${tr('这五个人怎么接', 'How they hand off')}</div>
         <div class="team-row"><b>统筹者</b><span>拆成 4 个场景，定 3 轮上限</span></div>
         <div class="team-row"><b>策划者</b><span>写下什么算完成</span></div>
         <div class="team-row"><b>编程者</b><span>先跑一遍再交出去</span></div>
@@ -1007,9 +1004,12 @@ function buildHtml() {
   }
   const awaiting = p.status === 'AWAITING_USER';
   return `
-  <button class="back-link" data-nav="idea" type="button">← 项目</button>
   <div class="project-head ${awaiting ? 'is-awaiting' : ''}">
-    <div class="eyebrow">当前项目 · ${projectStyleLabel(p)}</div>
+    <div class="head-lead">
+      <button class="back-link" data-nav="idea" type="button">← ${tr('项目', 'Projects')}</button>
+      <span class="head-sep">·</span>
+      <span class="eyebrow">${tr('当前项目', 'Current project')} · ${projectStyleLabel(p)}</span>
+    </div>
     <div class="title-row">
       <h1 class="page-title">${esc(p.title)}</h1>
       ${pill(badgeOf(p.status), { PENDING: 'idle', BUILDING: 'run', REVIEWING: 'teal', AWAITING_USER: 'wait', REWORKING: 'run', DELIVERED: 'ok', PAUSED: 'fail' }[p.status] || 'idle')}
@@ -1165,14 +1165,14 @@ function previewCard(p, opts = {}) {
 function reviewHtml() {
   const p = state.project;
   if (!p) {
-    return `<div class="eyebrow">03 / 关键决策</div>
+    return `<div class="eyebrow">${tr('现在 · 需要你决定', 'Now · Your call')}</div>
       <h1 class="page-title">项目页</h1>
       <p class="page-lead">${COPY.lead.review}</p>
       <div class="empty" style="margin-top:24px"><b>${COPY.emptyReview}</b>${COPY.emptyReviewHint}<div style="margin-top:14px"><button class="btn" data-nav="build" type="button">${COPY.seeLog}</button></div></div>`;
   }
   const awaiting = p.status === 'AWAITING_USER';
   return `
-  <div class="eyebrow">03 / 关键决策</div>
+  <div class="eyebrow">${tr('现在 · 需要你决定', 'Now · Your call')}</div>
   <h1 class="page-title">项目页</h1>
   <p class="page-lead">${COPY.lead.review}</p>
   ${awaiting && p.awaitReason === 'escalate' ? escalateCard(p) : ''}
@@ -1350,7 +1350,7 @@ function historyHtml() {
     : filter === 'done' ? all.filter((x) => x.status === 'DELIVERED').length : all.length;
   const tabs = [['all', '全部'], ['active', '进行中'], ['done', '已交付']];
   return `
-  <div class="eyebrow">${tr('03 / 历史项目', '03 / History')}</div>
+  <div class="eyebrow">${tr('工作台 · 历史项目', 'Workspace · History')}</div>
   <h1 class="page-title">${COPY.nav.history}</h1>
   <p class="page-lead">${COPY.lead.history}</p>
   <div class="panel history-page">
@@ -1372,7 +1372,7 @@ function profileHtml() {
   const reason = p?.pausedReason ? pauseReasonText(p) : null;
   const next = p?.nextRetryAt ? `下次自动重试 ${formatClock(p.nextRetryAt)}` : '暂无计划重试';
   return `
-  <div class="eyebrow">04 / 偏好与记录</div>
+  <div class="eyebrow">${tr('工作台 · 偏好与记录', 'Workspace · Settings')}</div>
   <h1 class="page-title">我的</h1>
   <p class="page-lead">${COPY.lead.profile}</p>
   <div class="profile-grid">
@@ -1407,6 +1407,12 @@ function profileHtml() {
           ${[['system', '跟随系统'], ['light', '亮色'], ['dark', '深色']].map(([key, label]) => `<button type="button" data-theme-set="${key}" aria-selected="${state.themeUser === key}">${label}</button>`).join('')}
         </div>
         <div class="panel-sect">
+          <div class="setting-row">
+            <div class="txt"><b>${tr('语言', 'Language')}</b><span>${tr('界面语言', 'Interface language')}</span></div>
+            <div class="side seg-full seg-inline" role="group" aria-label="${tr('语言', 'Language')}">
+              ${[['zh', '中文'], ['en', 'English']].map(([key, label]) => `<button type="button" data-lang-set="${key}" aria-selected="${getLang() === key}">${label}</button>`).join('')}
+            </div>
+          </div>
           <div class="setting-row">
             <div class="txt"><b>团队敬礼</b><span>开工与交付时敬礼</span></div>
             <div class="side"><button class="switch" data-toggle-follow type="button" aria-checked="${state.autofollow}" aria-label="自动跟随"></button></div>
@@ -1713,6 +1719,17 @@ document.addEventListener('click', (ev) => {
     return;
   }
 
+  const langSet = ev.target.closest('[data-lang-set]');
+  if (langSet) {
+    const next = langSet.dataset.langSet;
+    if (getLang() !== next) {
+      state.lang = next;
+      try { localStorage.setItem('fc-lang', next); } catch (e) {}
+      setLang(next);
+      renderAll();
+    }
+    return;
+  }
   const langBtn = ev.target.closest('#toggle-lang');
   if (langBtn) {
     const next = getLang() === 'en' ? 'zh' : 'en';
