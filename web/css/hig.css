@@ -793,97 +793,48 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .sheet-body { padding: 4px 16px 12px; }
 .sheet .agent-grid { gap: 8px; }
 
-/* ---------- 19. Radius pass: pills for controls, one curvature for icon tiles ---------- */
-:root {
-  --r-sm: 12px;
-  --r-md: 18px;
-  --r-lg: 24px;
-  --r-xl: 30px;
-  --r-icon: 13px;
-  --r-pill: 999px;
+/* ---------- 20. Sidebar project history + muted standby crew ---------- */
+.rail-recent { margin-top: 18px; padding: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.rail-recent .head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px 6px; margin-bottom: 2px;
+  font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3);
 }
-
-/* buttons, chips, toggles: capsule */
-.btn,
-.btn.small,
-.btn.primary,
-.btn.ghost,
-.layout-toggle,
-.search-pill,
-.chip,
-.chip-mini,
-.pill,
-.status-chip,
-.style-chip,
-.back-link,
-#delete-task,
-.sheet-close,
-.composer-foot .btn,
-.tabbar button,
-.tabbar button[aria-current="page"] {
-  border-radius: var(--r-pill);
+.rail-recent .head b { font-weight: 500; letter-spacing: .1em; color: var(--text-3); }
+.rail-recent .head span { font-variant-numeric: tabular-nums; }
+.rail-recent-list { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 0 0 8px; scrollbar-width: thin; overscroll-behavior: contain; }
+.rail-recent .item {
+  display: flex; gap: 9px; align-items: flex-start; width: 100%;
+  padding: 8px 12px; border: 0; border-radius: var(--r-sm); background: transparent;
+  text-align: left; color: var(--text-2); line-height: 1.4;
+  transition: background 140ms linear, color 140ms linear;
 }
-
-/* segmented controls: capsule track + capsule thumb (3px inset so the curves stay concentric) */
-.seg-full, .segmented, .history-tabs,
-.history-page .history-tabs,
-.setting-row .seg-inline {
-  border-radius: var(--r-pill);
-  padding: 3px;
+.rail-recent .item:hover { background: var(--fill-2); color: var(--text); }
+.rail-recent .item.active { background: var(--nav-active); color: var(--text); }
+.rail-recent .item .bullet { width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; }
+.rail-recent .item .bullet.ok { background: var(--ok); }
+.rail-recent .item .bullet.run { background: var(--accent); }
+.rail-recent .item .bullet.wait { background: var(--violet); }
+.rail-recent .item .bullet.fail { background: var(--danger); }
+.rail-recent .item .txt { min-width: 0; }
+.rail-recent .item .txt b {
+  display: -webkit-box; font-size: 12px; font-weight: 400; color: var(--text);
+  line-height: 1.45; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
-.seg-full button, .segmented button, .history-tabs button,
-.history-page .history-tabs button,
-.history-page .history-tabs button[aria-selected="true"],
-.setting-row .seg-inline button {
-  border-radius: var(--r-pill);
+.rail-recent .item .txt em {
+  display: block; margin-top: 2px; font-style: normal; font-size: 11px; color: var(--text-3);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.rail-recent-empty { padding: 6px 14px 10px; font-size: 12px; line-height: 1.6; color: var(--text-3); }
 
-/* icon tiles: identical corner radius across 26 / 30 / 34 / 44 */
-.brand-mark,
-.icon-btn,
-.agent-avatar,
-.agent-card .avatar,
-.logo-mini,
-.crew-trigger,
-.nav-item svg,
-.tabbar .badge-dot {
-  border-radius: var(--r-icon);
-}
-.icon-btn { width: 32px; height: 32px; }
-.icon-btn svg { width: 17px; height: 17px; }
+/* standby crew: every tile neutral, no accent, no focus highlight */
+.agent-card.is-muted { background: var(--surface); border-color: var(--hair); }
+.agent-card.is-muted .agent-avatar { border-color: var(--line); background: var(--fill-2); color: var(--text-3); }
+.agent-card.is-muted .agent-id b { color: var(--text-2); font-weight: 500; }
+.agent-card.is-muted .agent-action, .agent-card.is-muted .agent-meta { color: var(--text-3); }
+.agent-card.is-muted .state .pill { color: var(--text-3); background: var(--fill-2); }
+.agent-card.is-muted .state .pill .dot { background: var(--text-3); }
 
-/* floating tab bar: capsule shell, capsule items */
-.tabbar { border-radius: var(--r-pill); padding: 5px; }
-.tabbar button { border-radius: var(--r-pill); }
-
-/* panels follow the bigger tiers */
-.sheet { border-radius: var(--r-xl) var(--r-xl) 0 0; }
-.composer, .panel, .crew, .recipe-list, .group, .history-page .history-body { border-radius: var(--r-lg); }
-
-/* keep avatar identity circles round */
-.account-btn .avatar, .account-avatar { border-radius: 50%; }
-
-@media (max-width: 760px) {
-  .icon-btn, .crew-trigger { width: var(--tap); height: var(--tap); border-radius: var(--r-icon); }
-  .composer-foot .btn { border-radius: var(--r-pill); }
-  .tabbar { border-radius: var(--r-pill); }
-  .sheet { border-radius: var(--r-xl) var(--r-xl) 0 0; }
-}
-
-/* one curvature for every icon tile, incl. identity tiles; pills stay pills */
-.account-avatar, .account-btn .avatar, .agent-card .avatar, .brand-mark, .logo-mini { border-radius: var(--r-icon); }
-
-/* compact toolbar: the search control stops being a lone circle, it joins the icon row */
-@media (max-width: 1080px) {
-  .search-pill { background: transparent; border-color: transparent; box-shadow: none; width: 32px; height: 32px; border-radius: var(--r-icon); }
-  .search-pill:hover { background: var(--fill-2); }
-  .icon-btn, .crew-trigger { border-radius: var(--r-icon); }
-}
-@media (max-width: 760px) {
-  .search-pill { width: var(--tap); height: var(--tap); border-radius: var(--r-icon); }
-  .account-btn .avatar { width: 30px; height: 30px; border-radius: var(--r-icon); }
-}
-
-/* sidebar rows adopt the same capsule language as buttons */
-.nav-item { border-radius: var(--r-pill); min-height: 42px; padding: 0 14px; }
-.nav-item.active { background: var(--nav-active); }
+/* standby: the whole agent column reads neutral until a project starts */
+.dot.idle { background: var(--text-3); }
+.crew-head .live { color: var(--text-3); }

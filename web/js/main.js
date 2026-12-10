@@ -301,7 +301,8 @@ function renderRail() {
       <button class="nav-item ${state.route === 'profile' ? 'active' : ''}" data-nav="profile" type="button" aria-current="${state.route === 'profile' ? 'page' : 'false'}">
         ${ICONS.profile}<span>我的</span>
       </button>
-    </div>`;
+    </div>
+    ${railHistoryHtml()}`;
 }
 
 function crumbsHtml() {
@@ -373,12 +374,13 @@ function renderTabbar() {
 // render: crew panel
 function agentCard(a, opts = {}) {
   const expanded = ui.expanded.has(a.key);
-  const avatarClass = a.state === 'working' || a.state === 'thinking' ? 'hot'
+  const muted = !!opts.muted;
+  const avatarClass = muted ? '' : a.state === 'working' || a.state === 'thinking' ? 'hot'
     : a.state === 'done' ? 'ok' : a.state === 'blocked' ? 'wait' : '';
-  const busy = ['thinking', 'working', 'reviewing'].includes(a.state);
-  const statePill = pill(a.label, a.tone, busy ? 'data-breath="1"' : '');
-  return `<button class="agent-card ${opts.mini ? 'mini' : ''} ${opts.focus ? 'focus' : ''} ${busy ? 'is-working' : ''}" data-agent="${a.key}" type="button"
-      aria-expanded="${expanded}" ${a.state === 'blocked' ? 'data-breath="1"' : ''}>
+  const busy = !muted && ['thinking', 'working', 'reviewing'].includes(a.state);
+  const statePill = pill(muted ? tr('待命', 'Standby') : a.label, muted ? 'idle' : a.tone, busy ? 'data-breath="1"' : '');
+  return `<button class="agent-card ${opts.mini ? 'mini' : ''} ${opts.focus && !muted ? 'focus' : ''} ${busy ? 'is-working' : ''} ${muted ? 'is-muted' : ''}" data-agent="${a.key}" type="button"
+      aria-expanded="${expanded}" ${!muted && a.state === 'blocked' ? 'data-breath="1"' : ''}>
     <div class="top">
       <div class="agent-avatar ${avatarClass}">${ROLE_ICONS[a.key] || a.letter}</div>
       <div class="agent-id"><b>${a.name}<em>${a.role}</em></b></div>
@@ -418,7 +420,7 @@ function crewBodyHtml(p, { mini = false } = {}) {
 
 function dummyCards(agents, mini) {
   return `<div class="crew-empty">团队待命中。<br>写一句想法，5 名成员会立刻进场。</div>`
-    + `<div class="agent-grid">${agents.map((a, i) => agentCard(a, { mini, focus: i === 0 })).join('')}</div>`;
+    + `<div class="agent-grid">${agents.map((a) => agentCard(a, { mini, muted: true })).join('')}</div>`;
 }
 
 function renderCrew() {
@@ -426,7 +428,7 @@ function renderCrew() {
   const agents = deriveAgents(p);
   const header = `
     <div class="crew-head">
-      <div class="row"><h2>团队</h2><span class="live"><span class="dot ${p && ['BUILDING', 'REVIEWING', 'REWORKING'].includes(p.status) ? 'run' : 'ok'}"></span>${COPY.live}</span></div>
+      <div class="row"><h2>团队</h2><span class="live"><span class="dot ${p ? (['BUILDING', 'REVIEWING', 'REWORKING'].includes(p.status) ? 'run' : 'ok') : 'idle'}"></span>${p ? COPY.live : tr('待命', 'Standby')}</span></div>
       <div class="crew-sub"><span>${agents.length} 名成员</span><span>·</span><span>${workingCount(agents)} 名作业中</span><span>·</span><span>${p ? '服务在线' : '待命中'}</span></div>
     </div>`;
   const scrollTop = crewEl.querySelector('.crew-body')?.scrollTop || 0;
