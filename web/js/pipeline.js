@@ -3,6 +3,7 @@
 
 import { stageOf, callsToday } from './store.js';
 import { STYLE_TOKENS } from './config.js';
+import { designSkillFor } from './design-skill.js';
 
 // prompts
 const COMMON = `你在「ForgeCrew 团队」里工作。用户只提交一句自然语言想法，团队把它落地成可直接运行的成品。
@@ -35,7 +36,7 @@ export function productUser(prompt, tag) {
 请输出规格 JSON。`;
 }
 
-export function builderSystem() {
+export function builderSystem(tag = '页面') {
   return `${COMMON}
 你是开发。只按产品给出的规格写代码，不修改规格。
 一次输出完整 HTML 文档，包含内联 CSS 与内联交互脚本，不要输出解释或代码围栏。在 </body> 前放一个非空的 <script id="fc-app">…</script>，直接把整页交互写完，不要留空占位，不要写 on* 内联属性。
@@ -43,7 +44,7 @@ export function builderSystem() {
 1. <!DOCTYPE html>、<html lang="zh-CN">、<head>、<meta charset>、<meta name="viewport">、非空 <title>，结尾必须闭合 </html>
 2. 移动端 375px 宽度不横向滚动，触控目标 ≥44px
 3. 至少一个 <button type="button">，为它设置稳定的 id；不要写 onclick 等内联事件
-4. 为 4 条完成标准分别在最相关的元素上加 data-acceptance="A1"…"A4"
+4. 为 4 条完成标准分别在最相关的元素上加 data-acceptance="A1"、"A2"、"A3"、"A4"：四个独立元素各写一个值，禁止合并成一个元素、禁止漏写任何一个（检查者会逐个正则匹配，缺一个就驳回）
 5. 不引用外部 JS/CSS/字体/图片；不出现 TODO、lorem ipsum、undefined；空 href 不允许
 6. 文案用中文，视觉完成度要高，不要占位骨架
 7. localStorage、sessionStorage、navigator.clipboard、AudioContext 等可能被沙箱禁止的 API，必须写在 try/catch 里；绝不能让一次异常中断整个脚本
@@ -54,59 +55,54 @@ export function builderSystem() {
 12. 设计 token 已由外壳注入：优先用 var(--fc-bg) / var(--fc-ink) / var(--fc-accent) / var(--fc-line)，不要另起一套主色；间距落在 4/8 的倍数，圆角最多 2 种，强调色只用于当前主操作
 
 视觉基线（达不到视为未完成）：
-- 顶部用 CSS 变量定义背景 / 表面 / 描边 / 主文字 / 次文字 / 一个强调色，全站复用
-- 正文字号 15–17px、行高 1.6–1.75；大标题 clamp(28px, 7vw, 40px)，字重对比明确
-- 使用系统字体栈：-apple-system, "PingFang SC", "Segoe UI", Roboto, sans-serif
-- 间距按 8px 递进；圆角 12–18px；细描边加一层柔和阴影，避免厚重投影
-- 页面要有主视觉区、内容分组、主次按钮，不能整页都是等宽卡片平铺
-- 交互 160–240ms ease-out；按钮/输入/卡片要有 hover、active、focus-visible 三态
-- 禁止默认蓝色 #007bff、紫色渐变、纯黑纯白大面积、emoji 当图标、占位骨架
-- 禁止“白底 + 一个按钮 + 一张卡片”的骨架页；CSS 至少 80 行，产物目标 5–6.5KB
+- 顶部用 CSS 变量定义背景 / 表面 / 描边 / 主文字 / 次文字 / 一个强调色，全站复用；变量名统一 --bg / --surface / --line / --ink / --ink-2 / --accent
+- 正文 15–17px / 行高 1.65；大标题 clamp(32px,7vw,44px) / 行高 1.1
+- 字体栈：-apple-system, "PingFang SC", "Segoe UI", Roboto, sans-serif
+- 间距走 8 的倍数；圆角只有 2 种；阴影 ≤2 处；交互 160–220ms
+- 禁止默认蓝 #007bff、紫色渐变、纯黑纯白大面积、emoji 当图标、占位骨架、"白底 + 一个按钮 + 一张卡片"的骨架页
+- CSS 至少 80 行，产物目标 5–6.5KB
 
-按标签选择视觉方向：
-- 小游戏：深色舞台（#0B0D12 底 + 双径向光），顶部 HUD 三栏（分数 / 倒计时 / 连击），中央 1:1 游戏区，底部独立控制行；开始前有半透明遮罩和大按钮，结束弹结算卡
-- 页面：主视觉 hero + 2–4 个内容分组 + 固定底部主 CTA；大标题 clamp(32px, 6vw, 44px)
-- 工具：左右分栏（输入 / 结果），顶部状态条，结果区用等宽数字，支持复制或清空
-- 自动化：统计卡 + 时间线 + 状态表，数字优先，状态用色点而不是整行填色
+${designSkillFor(tag)}
 
 如果是小游戏，额外要求：
 10. 「开始 / 暂停 / 重开」是独立按钮，放在游戏区正下方，与游戏区至少间隔 16px；禁止绝对定位压在游戏区上
 11. 点击开始后真正进入可玩状态：倒计时走动、按钮文案变为「暂停」，再次点击可暂停；结束给出结算并可重开
+11b. 初始状态只显示开始遮罩：结算卡必须 display:none（或 hidden 属性），结束后才显示；开始遮罩与结算卡绝不能同时可见，否则会被 backdrop-filter 糊成一片黑影
 12. 若用 <canvas>，设置 touch-action:none，并在脚本里按 getBoundingClientRect() 换算坐标
 13. 交互脚本必须完整闭合，写在 <script id="fc-app"> 内，不能留空占位或调用外部脚本`;
 }
 
 function builderLayout(tag) {
   if (tag === '小游戏') return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#07080B + 两个 radial-gradient 光斑; display:flex; align-items:center; justify-content:center; padding:16px
-.stage: width:min(420px,100%); min-height:min(780px,calc(100dvh - 32px)); display:grid; grid-template-rows:auto auto 1fr auto; gap:16px; background:linear-gradient(180deg,#15171C,#0C0E12); border:1px solid #2A2E36; border-radius:24px; padding:20px
-header: 标题 clamp(26px,7vw,36px) + 13px 副标题 #9AA0A8；副标题必须放在 header 内部，.stage 只保留 header/.hud/.arena/footer 四个直接子元素
-.hud: 三列网格，每格高 72px、内容居中，12px 标签 + 28px/1.1 等宽数字；卡片样式必须写「.hud > div」，不能写「.hud div」（否则会给数字容器重复加 padding），数字单行不换行
-.arena: position:relative; min-height:360px; 圆角 20px; radial-gradient 背景; 中间三圈同心圆刻度
-开始遮罩绝对铺满 .arena，半透明黑，中央 180px 大按钮「开始」，下方 12px 操作提示
-命中圆点 120px 强调色圆，带 glow 和 scale 动画，命中闪白并飘 +1
+body: min-height:100dvh; background:#0B0C0F + 一个强调色极淡 radial-gradient（6% 透明度）; display:flex; align-items:center; justify-content:center; padding:16px
+.stage: width:min(420px,100%); min-height:min(780px,calc(100dvh - 32px)); display:grid; grid-template-rows:auto auto 1fr auto; gap:16px; background:#14161B; border:1px solid #262A31; border-radius:24px; padding:20px; 不要投影
+header: 标题 clamp(26px,7vw,36px)/1.15 字重 600 + 12px 副标题 #9AA1AC；副标题必须放在 header 内部，.stage 只保留 header/.hud/.arena/footer 四个直接子元素
+.hud: 三列网格，每格高 72px、内容居中，11px 标签 + 30px/1.1 tabular-nums 字重 600；格与格之间只用 1px #262A31 竖线，不要每格描边；选择器必须写「.hud > div」，不能写「.hud div」（否则会给数字容器重复加 padding），数字单行不换行
+.arena: position:relative; min-height:360px; 圆角 20px; 强调色 6% 径向渐变; 中间三圈 1px 虚线同心圆刻度；不要网格、不要粒子
+开始遮罩绝对铺满 .arena，rgba(6,7,9,.62) + blur(2px)，中央 176px 圆角 16px 实心强调色按钮「开始」，下方 12px 规则提示
+命中圆点 112px 强调色圆，外圈 1px 同色 30% 光环，命中 scale .92 闪一下并飘 +1（不要常驻呼吸动画）
 footer: 12px 说明 + 44px 重开按钮；结束在 .arena 内弹结算卡`;
   if (tag === '工具') return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#F4F5F7; color:#14161A; padding:24px
-.shell: max-width:1040px; margin:auto; background:#fff; border:1px solid #E2E5EA; border-radius:20px; overflow:hidden
-header: 56px 高，左侧标题 18px + 右侧状态点
+body: min-height:100dvh; background:#F5F6F8; color:#14171C; padding:24px
+.shell: max-width:1040px; margin:auto; background:#fff; border:1px solid #E3E6EB; border-radius:16px; overflow:hidden; 不要投影
+header: 54px 高，1px 下边线；左侧标题 16px/600 + 右侧 8px 状态点与 12px 文字
 .panels: grid-template-columns:1fr 1fr; 移动端单列; 两栏之间 1px 分隔线
-左栏: 12px 标签 + textarea(min-height:180px, 无边框) + 44px 主按钮
-右栏: 12px 标签 + 等宽结果区(min-height:220px) + 复制/清空按钮
+左栏: 12px 标签 + textarea(min-height:180px, 无边框, placeholder 次文色 40%) + 44px 实心主按钮（圆角 10px）
+右栏: 12px 标签 + 13px 等宽结果区(min-height:220px) + 纯文字复制/清空操作
 footer: 12px 说明 + 字数统计`;
   if (tag === '自动化') return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#0E1014; color:#E8EAED; padding:24px
+body: min-height:100dvh; background:#0B0C0F; color:#EDEFF3; padding:24px
 .shell: max-width:1080px; margin:auto
-header: 标题 clamp(26px,5vw,34px) + 13px 副标题 + 右侧运行状态
-.kpis: 三列统计卡，28px 等宽数字 + 12px 标签
-.timeline: 左侧 2px 竖线 + 节点圆点，每项 14px 标题 + 12px 时间
-.table: 状态表，行高 44px，状态用 8px 色点，不要整行填色`;
+header: 标题 clamp(26px,5vw,34px) + 12px 副标题 #9AA1AC + 右侧运行状态（色点 + 文字）
+.kpis: 一条通栏，内部三列，列间 1px 竖线；数字 32px/600 tabular-nums + 12px 标签 + 12px 对比说明；不要三张卡
+.timeline: 左侧 1px 竖线 + 7px 节点圆点（当前项强调色 + 30% 光环），每项 14px 标题 + 12px 时间
+.table: 状态表，行高 44px，只有极淡横线，状态用 7px 色点 + 文字，不要整行填色`;
   return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#F7F6F2; color:#17181C; padding:24px
-.page: max-width:760px; margin:auto
-.hero: padding:48px 0 32px; 标题 clamp(32px,6vw,44px); 副标题 16px #5C6068
-.sections: 2–4 个分组，每组有 12px 小标签 + 20px 标题 + 15px 正文，组间 28px
-.cta: 底部 sticky 条，44px 主按钮 + 次按钮
+body: min-height:100dvh; background:#F7F5F0; color:#1C1A17; padding:24px
+.page: max-width:900px; margin:auto
+.hero: 左对齐，padding:64px 0 40px；12px 小标签（强调色，仅此一处用色）+ 标题 clamp(34px,6vw,48px)/1.08 + 两行 17px 说明 #6B6459 + 一行 12px 元信息；右侧或下方放一个不对称元素（超大数字 / 竖向细线 / 错位色块），不要三张并排卡
+.sections: 2–4 个分组，1px 通栏线分隔；每组 12px 小标签 + 20px/600 标题 + 15–16px/1.65 正文，组间 56px
+.cta: 底部 sticky 条（blur + 上边线），48px 实心主按钮 + 一个纯文字次操作
 装饰只用细线、色块和留白，不要堆卡片`;
 }
 
@@ -193,8 +189,8 @@ ${chosen || '（暂无，先用最稳妥路径）'}
 
 ${builderLayout(p.tag)}
 
-视觉风格：${styleBrief(p.style)}
-硬约束：首屏必须是一个 hero 区，H1 后紧跟一句 8 字以上的 <p class="lead">；颜色、字体、圆角、阴影只用 var(--fc-*) 或 var(--bg/--surface/--ink/--text/--accent) 变量，不要另定义主色；底色与文字色必须来自同一套色板，禁止深色页面里出现纯白 hero 或浅字白底；正文不小于 14px；每屏只放一个主按钮；禁止紫蓝渐变、默认蓝链接、Lorem 与示例文本。
+视觉方向：严格按系统提示里的「设计工艺」与「本类美术方向」执行——配色、字号阶梯、间距、圆角、阴影只用那里给出的那一套，不要再自创第二套风格，也不要混入其它风格（不用衬线大标题 + 米色 + 陶土这种已过时的组合，也不用紫蓝科技风）。
+硬约束：先在最相关的 4 个元素上分别写好 data-acceptance="A1" / "A2" / "A3" / "A4"（四个独立元素，缺一个会被驳回），骨架阶段就要写好；首屏必须是一个 hero 区，H1 后紧跟一句 8 字以上的 <p class="lead">；颜色只用 :root 里定义的 var(--bg/--surface/--line/--ink/--ink-2/--accent)，不要另定义主色；底色与文字色必须来自同一套色板，禁止深色页面里出现纯白 hero 或浅字白底；正文不小于 14px；每屏只放一个主按钮；禁止紫蓝渐变、默认蓝链接、Lorem 与示例文本。
 
 第 ${p.round} 轮产物。
 ${(p.extraRequirements || []).length ? `\n用户在团队聊天里追加的要求（必须一起满足，不能牺牲已有功能）：\n${p.extraRequirements.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n` : ''}
@@ -432,8 +428,10 @@ export function inspect(html, spec) {
   push('A7', '首屏主张', h1.length >= 2 && lead,
     !h1 ? '首屏没有 H1' : !lead ? 'H1 后缺少一句解释' : `H1「${h1.slice(0, 28)}」+ 一句解释`);
 
+  // 注意：placeholder="…" 是合法属性，只有作为可见文案出现才算演示文本
+  const visibleText = lower.replace(/placeholder\s*=\s*("[^"]*"|'[^']*')/g, ' attr ');
   const filler = ['placeholder', '示例文本', '这里放', '点击编辑', 'your text here', '敬请期待'];
-  const fillHit = filler.filter((t) => lower.includes(t));
+  const fillHit = filler.filter((t) => visibleText.includes(t));
   push('A8', '无演示文本', fillHit.length === 0,
     fillHit.length ? `残留演示文本：${fillHit.join('、')}` : '没有 Lorem / 示例文本 / 空图占位');
 
@@ -456,7 +454,55 @@ export function inspect(html, spec) {
   push('A12', '不落默认样式', !defaultBlue && !times,
     defaultBlue ? '出现默认蓝链接色' : times ? '出现 Times New Roman' : '无默认蓝链接、无 Times New Roman');
 
+  const style = designAudit(src, spec);
+  push('A14', '设计一致性', style.passed, style.detail);
+
   return { findings, passed: findings.every((f) => f.passed) };
+}
+
+// 设计一致性：把"设计感"里少数可量化的部分变成断言，让模型自己收敛。
+// 阈值刻意放宽，只抓真正跑偏的情况（颜色/字号/圆角失控、没有版心、渐变滥用）。
+function designAudit(html, spec) {
+  const css = (String(html).match(/<style[^>]*>([\s\S]*?)<\/style>/gi) || []).join('\n');
+  const issues = [];
+  const uniq = (arr) => [...new Set(arr)];
+
+  const radii = uniq((css.match(/border-radius\s*:\s*([^;}]+)/gi) || [])
+    .map((m) => m.split(':')[1].trim())
+    .flatMap((v) => v.split('/')[0].trim().split(/\s+/))
+    .filter((v) => /^\d+(\.\d+)?px$/.test(v) && parseFloat(v) > 2)
+    .map((v) => Math.round(parseFloat(v))));
+  if (radii.length > 4) issues.push(`${radii.length} 种圆角（${radii.slice(0, 5).join('/')}），只允许 2 种`);
+
+  const sizes = uniq((css.match(/font-size\s*:\s*(\d+(?:\.\d+)?)px/gi) || [])
+    .map((m) => Math.round(parseFloat(m.replace(/[^0-9.]/g, '')))));
+  if (sizes.length > 8) issues.push(`${sizes.length} 种字号，收成 5 级`);
+
+  const colors = uniq((css.match(/#[0-9a-f]{3,8}\b/gi) || []).map((c) => c.toLowerCase()))
+    .filter((c) => !/^#(fff|ffffff|000|000000)$/.test(c));
+  if (colors.length > 14) issues.push(`${colors.length} 个色值，只保留一套中性色 + 一个强调色`);
+
+  const grads = (css.match(/(linear|radial|conic)-gradient\s*\(/gi) || []).length;
+  if (grads > 3) issues.push(`${grads} 处渐变，最多 2 处`);
+
+  const badHue = /#(7c3aed|8b5cf6|a78bfa|6366f1|818cf8|4f46e5|9333ea|c026d3)\b/i.test(css);
+  if (badHue) issues.push('出现紫/靛蓝渐变系配色');
+
+  const shadows = (css.match(/box-shadow\s*:\s*(?!none)[^;}]+/gi) || []).length;
+  if (shadows > 5) issues.push(`${shadows} 处投影，只给浮起层（≤2 处）`);
+
+  const widths = (String(html).match(/max-width\s*:\s*(\d{3,4})px/gi) || [])
+    .map((m) => parseFloat(m.replace(/[^0-9.]/g, '')))
+    .filter((n) => n >= 640 && n <= 1200);
+  if (!widths.length && /^(页面|工具|自动化)$/.test(String(spec?.tag || ''))) issues.push('没有 640–1200px 的版心（max-width）');
+
+  const bodySize = (css.match(/body\s*\{[^}]*font-size\s*:\s*(\d+(?:\.\d+)?)px/i) || [])[1];
+  if (bodySize && parseFloat(bodySize) < 14) issues.push(`正文字号 ${bodySize}px 偏小`);
+
+  return {
+    passed: issues.length === 0,
+    detail: issues.length ? issues.slice(0, 3).join('；') : '圆角 / 字号 / 色彩 / 版心 / 投影均在同一套尺度内',
+  };
 }
 
 function rgbTuple(value) {
@@ -741,7 +787,7 @@ export async function advance(p, deps) {
       case 'build': {
         deps.log('BUILDER', `开始第 ${p.round} 轮产出`);
         startAgent(p, 'builder', p.reworkOrder ? 20 : 8);
-        const shellSystem = `${builderSystem()}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 6KB 以内。`;
+        const shellSystem = `${builderSystem(p.tag)}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 6KB 以内。骨架阶段必须已经在 4 个元素上写好 data-acceptance="A1"…"A4"（各自独立，不能漏）。`;
         const shellUser = (compact) => `${builderUser(p, { previous: p.artifact?.html })}\n\n本次只输出骨架：head + CSS + body 结构，<script id="fc-app"></script> 留空。不要输出 JS、解释或代码围栏。${compact ? '\n压缩版：CSS 控制在 55–70 行，整份不超过 4.5KB；先保证完整闭合，再删装饰。' : '\nCSS 控制在 70–90 行，整份不超过 6KB；先保证完整闭合，再接视觉装饰。'}`;
         let res;
         try {
