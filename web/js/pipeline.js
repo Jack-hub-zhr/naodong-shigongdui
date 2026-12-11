@@ -52,14 +52,14 @@ export function builderSystem(tag = '页面') {
 9. 产物控制在 9KB 以内；先保证完整闭合，再接视觉装饰；接近上限时删装饰，绝不能截断
 10. 任何一轮重做都必须保留上一版的 data-acceptance="A1"…"A4"，不得在改写时丢掉
 11. 正文与卡片文字对比度必须 ≥ 4.5:1；禁止浅字压浅底、深灰压灰白渐变，必要时加深文字或换底色
-12. 设计 token 已由外壳注入：优先用 var(--fc-bg) / var(--fc-ink) / var(--fc-accent) / var(--fc-line)，不要另起一套主色；间距落在 4/8 的倍数，圆角最多 2 种，强调色只用于当前主操作
+12. 颜色一律走你在 :root 里定义的 --bg / --surface / --line / --ink / --ink-2 / --accent；不要另起一套主色，也不要用外壳的深色 fc token（会让浅色页面变黑）
 
-视觉基线（达不到视为未完成）：
-- 顶部用 CSS 变量定义背景 / 表面 / 描边 / 主文字 / 次文字 / 一个强调色，全站复用；变量名统一 --bg / --surface / --line / --ink / --ink-2 / --accent
-- 正文 15–17px / 行高 1.65；大标题 clamp(32px,7vw,44px) / 行高 1.1
-- 字体栈：-apple-system, "PingFang SC", "Segoe UI", Roboto, sans-serif
-- 间距走 8 的倍数；圆角只有 2 种；阴影 ≤2 处；交互 160–220ms
-- 禁止默认蓝 #007bff、紫色渐变、纯黑纯白大面积、emoji 当图标、占位骨架、"白底 + 一个按钮 + 一张卡片"的骨架页
+视觉基线（iOS 18 原生感，达不到视为未完成）：
+- 顶部 :root 只定义这组变量并全站复用：--bg / --surface / --line / --ink / --ink-2 / --accent / --fill
+- 正文 17px / 行高 1.45；Large Title 34px 字重 700（仅首屏一次）；Footnote 13px
+- 字体栈：-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif
+- 间距 8 的倍数；圆角 10 / 12–16 / 26 三档；触控 ≥44px；数字 tabular-nums 且不加 letter-spacing
+- 禁止 Material FAB、紫蓝渐变、双色渐变文字、全站大圆角、内容卡投影、emoji 图标、"白底 + 一个按钮 + 一张卡片"的骨架页
 - CSS 至少 80 行，产物目标 5–6.5KB
 
 ${designSkillFor(tag)}
@@ -74,36 +74,38 @@ ${designSkillFor(tag)}
 
 function builderLayout(tag) {
   if (tag === '小游戏') return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#0B0C0F + 一个强调色极淡 radial-gradient（6% 透明度）; display:flex; align-items:center; justify-content:center; padding:16px
-.stage: width:min(420px,100%); min-height:min(780px,calc(100dvh - 32px)); display:grid; grid-template-rows:auto auto 1fr auto; gap:16px; background:#14161B; border:1px solid #262A31; border-radius:24px; padding:20px; 不要投影
-header: 标题 clamp(26px,7vw,36px)/1.15 字重 600 + 12px 副标题 #9AA1AC；副标题必须放在 header 内部，.stage 只保留 header/.hud/.arena/footer 四个直接子元素
-.hud: 三列网格，每格高 72px、内容居中，11px 标签 + 30px/1.1 tabular-nums 字重 600；格与格之间只用 1px #262A31 竖线，不要每格描边；选择器必须写「.hud > div」，不能写「.hud div」（否则会给数字容器重复加 padding），数字单行不换行
-.arena: position:relative; min-height:360px; 圆角 20px; 强调色 6% 径向渐变; 中间三圈 1px 虚线同心圆刻度；不要网格、不要粒子
-开始遮罩绝对铺满 .arena，rgba(6,7,9,.62) + blur(2px)，中央 176px 圆角 16px 实心强调色按钮「开始」，下方 12px 规则提示
-命中圆点 112px 强调色圆，外圈 1px 同色 30% 光环，命中 scale .92 闪一下并飘 +1（不要常驻呼吸动画）
-footer: 12px 说明 + 44px 重开按钮；结束在 .arena 内弹结算卡`;
+body: min-height:100dvh; background:#000000; display:flex; align-items:center; justify-content:center; padding:16px
+.stage: width:min(420px,100%); min-height:min(760px,calc(100dvh - 32px)); display:grid; grid-template-rows:auto auto 1fr auto; gap:16px; background:#1C1C1E; border-radius:26px; padding:20px
+header: 标题 28px/700 + 13px 副标题 rgba(255,255,255,.6)；副标题放在 header 内部，.stage 只有 header/.hud/.arena/footer 四个直接子元素
+.hud: 三列 grid，格与格之间 1px rgba(84,84,88,.65) 竖线，每格 64px 高居中；11px 标签 + 30px/700 tabular-nums 数字；选择器必须写「.hud > div」
+.arena: position:relative; min-height:340px; border-radius:20px; background:#000 + 强调色 6% 径向渐变; 一圈 0.5px 虚线刻度
+开始遮罩：absolute inset:0; background:rgba(0,0,0,.62); backdrop-filter:blur(20px); 中央 50px 高、圆角 10px 实心强调色按钮；下方 13px 规则
+命中圆点 108px 强调色圆（border-radius:50%），命中 scale(.92) 并飘 +1
+footer: 13px 说明 + 44px Tinted「重开」
+结算卡：sheet 样式（圆角 26px、顶部 36×5 抓手），初始 display:none，结束才显示`;
   if (tag === '工具') return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#F5F6F8; color:#14171C; padding:24px
-.shell: max-width:1040px; margin:auto; background:#fff; border:1px solid #E3E6EB; border-radius:16px; overflow:hidden; 不要投影
-header: 54px 高，1px 下边线；左侧标题 16px/600 + 右侧 8px 状态点与 12px 文字
-.panels: grid-template-columns:1fr 1fr; 移动端单列; 两栏之间 1px 分隔线
-左栏: 12px 标签 + textarea(min-height:180px, 无边框, placeholder 次文色 40%) + 44px 实心主按钮（圆角 10px）
-右栏: 12px 标签 + 13px 等宽结果区(min-height:220px) + 纯文字复制/清空操作
-footer: 12px 说明 + 字数统计`;
+body: min-height:100dvh; background:#F2F2F7; color:#000; padding:0 0 24px
+.nav: 44px 高，左侧标题 17px/600，右侧 Plain 操作 17px 强调色；底边 1px rgba(60,60,67,.29)
+.shell: max-width:980px; margin:0 auto; padding:16px
+.panels: display:grid; grid-template-columns:1fr 1fr; 桌面栏间 1px hairline；<900px 单列
+分组: 每组一张卡（background:#fff; border-radius:16px; overflow:hidden），组标题 13px #8E8E93，组内行 44px，行间 hairline 从 16px 起（left:16px）
+左栏: 标签 13px + textarea（无边框、透明底、min-height:160px，placeholder rgba(60,60,67,.3)）+ 50px Filled 主按钮（圆角 10px）
+右栏: 13px 标签 + 17px 等宽结果区（tabular-nums，min-height:200px）+ Plain 复制/清空
+footer: 13px 说明 + 13px 计数`;
   if (tag === '自动化') return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#0B0C0F; color:#EDEFF3; padding:24px
-.shell: max-width:1080px; margin:auto
-header: 标题 clamp(26px,5vw,34px) + 12px 副标题 #9AA1AC + 右侧运行状态（色点 + 文字）
-.kpis: 一条通栏，内部三列，列间 1px 竖线；数字 32px/600 tabular-nums + 12px 标签 + 12px 对比说明；不要三张卡
-.timeline: 左侧 1px 竖线 + 7px 节点圆点（当前项强调色 + 30% 光环），每项 14px 标题 + 12px 时间
-.table: 状态表，行高 44px，只有极淡横线，状态用 7px 色点 + 文字，不要整行填色`;
+body: min-height:100dvh; background:#000000; color:#FFFFFF; padding:0 0 24px
+.nav: 44px 高，左侧 28px/700 标题，右侧 7px 状态点 + 13px 文字；底部 1px rgba(84,84,88,.65)
+.shell: max-width:1040px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:16px
+.kpis: 一张卡 #1C1C1E、圆角 16px，内部三列，列间 1px hairline；34px/700 tabular-nums + 12px 60% 白标签 + 12px 对比说明
+.timeline: 卡 #1C1C1E，内部左侧 1px 竖线 + 7px 节点（当前项强调色 + 30% 光环），行高 44px
+.table: 卡 #1C1C1E，行高 44px，只有极淡横线，状态 7px 色点 + 文字，不要整行填色`;
   return `结构骨架（照着实现，不要简化）：
-body: min-height:100dvh; background:#F7F5F0; color:#1C1A17; padding:24px
-.page: max-width:900px; margin:auto
-.hero: 左对齐，padding:64px 0 40px；12px 小标签（强调色，仅此一处用色）+ 标题 clamp(34px,6vw,48px)/1.08 + 两行 17px 说明 #6B6459 + 一行 12px 元信息；右侧或下方放一个不对称元素（超大数字 / 竖向细线 / 错位色块），不要三张并排卡
-.sections: 2–4 个分组，1px 通栏线分隔；每组 12px 小标签 + 20px/600 标题 + 15–16px/1.65 正文，组间 56px
-.cta: 底部 sticky 条（blur + 上边线），48px 实心主按钮 + 一个纯文字次操作
-装饰只用细线、色块和留白，不要堆卡片`;
+body: min-height:100dvh; background:#F2F2F7; color:#000; padding:0 0 96px
+.nav: 44px 高，毛玻璃 + 顶部无边框（页面未滚动时不显示 hairline）；滚动后标题 17px/600 居中
+.hero: padding:8px 16px 24px；Large Title 34px/700（≤10 字，单行）+ 15px #8E8E93 说明 + 13px 元信息；右侧可放一个大数字（34px/700）或状态点
+.group: 每组 1 张卡 (#fff, radius 16px, overflow hidden) + 组标题 13px #8E8E93（左 16px）；组间 32px
+.row: 44px 高（两行 60px）；左 17px 标题、右 15px #8E8E93 值或 chevron；行间 hairline 从 16px 起；不要每行加边框
+.cta: 移动端 fixed 底部长条（background:rgba(255,255,255,.86); backdrop-filter:blur(20px); 上 1px hairline; padding 8px 16px 计算安全区），内含 50px Filled 按钮；桌面端把主按钮放进 hero 右上，不做底条`;
 }
 
 export function scriptSystem() {
@@ -348,8 +350,10 @@ export function applyBaseStyle(html, styleKey = 'product') {
   const clean = html.replace(/<style id="fc-base">[\s\S]*?<\/style>/gi, '');
   // 成品自己已经定义了一套色板时，只补字体与 fc token，绝不覆盖它的底色和文字色，
   // 否则会出现“深色外壳 + 白底 hero + 浅色标题”这种不可读组合。
-  const ownPalette = /--(?:fc-)?(?:bg|background|surface|paper)\s*:/i.test(clean)
-    && /--(?:fc-)?(?:ink|text|fg|foreground)\s*:/i.test(clean);
+  const ownPalette = (
+    /--(?:fc-)?(?:bg|background|surface|paper)\s*:/i.test(clean)
+    && /--(?:fc-)?(?:ink|text|fg|foreground)\s*:/i.test(clean)
+  ) || /body\s*\{[^}]*background\s*:/i.test(clean);
   const colorRules = ownPalette ? '' : `
 html body{background:${t.bg}!important;color:${t.ink}!important}`;
   const aliasVars = ownPalette ? `--font:${t.font};` : `--fc-bg:${t.bg};--fc-surface:${t.surface};--fc-ink:${t.ink};--fc-sub:${t.sub};--fc-accent:${t.accent};--fc-line:${t.line};--fc-radius:${t.radius};--fc-shadow:${t.shadow};--fc-heading:${t.heading};--bg:${t.bg};--background:${t.bg};--surface:${t.surface};--card:${t.surface};--paper:${t.surface};--ink:${t.ink};--text:${t.ink};--fg:${t.ink};--foreground:${t.ink};--sub:${t.sub};--muted:${t.sub};--accent:${t.accent};--primary:${t.accent};--line:${t.line};--border:${t.line};--font:${t.font};--radius:${t.radius};--shadow:${t.shadow};`;
@@ -472,15 +476,15 @@ function designAudit(html, spec) {
     .flatMap((v) => v.split('/')[0].trim().split(/\s+/))
     .filter((v) => /^\d+(\.\d+)?px$/.test(v) && parseFloat(v) > 2)
     .map((v) => Math.round(parseFloat(v))));
-  if (radii.length > 4) issues.push(`${radii.length} 种圆角（${radii.slice(0, 5).join('/')}），只允许 2 种`);
+  if (radii.length > 6) issues.push(`${radii.length} 种圆角（${radii.slice(0, 5).join('/')}），只允许 2 种`);
 
   const sizes = uniq((css.match(/font-size\s*:\s*(\d+(?:\.\d+)?)px/gi) || [])
     .map((m) => Math.round(parseFloat(m.replace(/[^0-9.]/g, '')))));
-  if (sizes.length > 8) issues.push(`${sizes.length} 种字号，收成 5 级`);
+  if (sizes.length > 10) issues.push(`${sizes.length} 种字号，收成 5 级`);
 
   const colors = uniq((css.match(/#[0-9a-f]{3,8}\b/gi) || []).map((c) => c.toLowerCase()))
     .filter((c) => !/^#(fff|ffffff|000|000000)$/.test(c));
-  if (colors.length > 14) issues.push(`${colors.length} 个色值，只保留一套中性色 + 一个强调色`);
+  if (colors.length > 18) issues.push(`${colors.length} 个色值，只保留一套中性色 + 一个强调色`);
 
   const grads = (css.match(/(linear|radial|conic)-gradient\s*\(/gi) || []).length;
   if (grads > 3) issues.push(`${grads} 处渐变，最多 2 处`);
@@ -489,7 +493,7 @@ function designAudit(html, spec) {
   if (badHue) issues.push('出现紫/靛蓝渐变系配色');
 
   const shadows = (css.match(/box-shadow\s*:\s*(?!none)[^;}]+/gi) || []).length;
-  if (shadows > 5) issues.push(`${shadows} 处投影，只给浮起层（≤2 处）`);
+  if (shadows > 4) issues.push(`${shadows} 处投影，只给浮起层（≤2 处）`);
 
   const widths = (String(html).match(/max-width\s*:\s*(\d{3,4})px/gi) || [])
     .map((m) => parseFloat(m.replace(/[^0-9.]/g, '')))

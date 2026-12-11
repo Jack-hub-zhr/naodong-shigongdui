@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { briefFor } from './design-system.mjs';
 import https from 'node:https';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -396,6 +397,10 @@ async function handleRequest(req, res) {
     if (req.method !== 'POST') throw new ApiError(405, 'HTTP', '请求方法不允许', { Allow: 'POST' });
     checkRateLimit(req);
     const input = validateCompletionRequest(await readJson(req));
+    // 平台设计语言是常量：作为第一段 system 前缀注入，字节级稳定，命中 DeepSeek 前缀缓存。
+    // 前端因此不必每轮重复拼装整份规范。
+    const brief = briefFor(input.role);
+    if (brief) input.system = `${brief}\n\n${input.system}`;
     try {
       const result = await completeModel(input);
       sendJson(res, 200, result);
