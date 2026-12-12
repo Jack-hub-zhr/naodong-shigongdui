@@ -64,6 +64,9 @@ export const STYLES = [
   { key: 'editorial', label: '编辑风', note: '衬线标题 · 纸白 · 大留白' },
   { key: 'swiss', label: '瑞士网格', note: '无衬线 · 强对齐 · 单一强调' },
   { key: 'product', label: '产品风', note: '克制圆角 · 微阴影 · 动效轻' },
+  { key: 'ios', label: 'iOS 原生', note: '系统字 · 分组列表 · 系统蓝' },
+  { key: 'noir', label: '夜间深色', note: '近黑底 · 冷青强调 · 玻璃底栏' },
+  { key: 'mono', label: '极简黑白', note: '细线 · 2px 圆角 · 无第二色' },
 ];
 
 export const STYLE_TOKENS = {
@@ -82,6 +85,24 @@ export const STYLE_TOKENS = {
     accent: '#E8B33B', line: '#2A2A2D', radius: '10px', font: '-apple-system, "PingFang SC", "Segoe UI", sans-serif',
     shadow: '0 8px 24px rgba(0,0,0,.28)', heading: 'clamp(28px, 6vw, 44px)',
   },
+  ios: {
+    bg: '#F2F2F7', surface: '#FFFFFF', ink: '#000000', sub: '#8E8E93',
+    accent: '#007AFF', line: '#C6C6C8', radius: '12px',
+    font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif',
+    shadow: 'none', heading: 'clamp(28px, 6vw, 34px)',
+  },
+  noir: {
+    bg: '#08090B', surface: '#12141A', ink: '#F2F4F8', sub: '#98A0AC',
+    accent: '#4FB8A8', line: '#23262D', radius: '12px',
+    font: '-apple-system, "PingFang SC", "Segoe UI", sans-serif',
+    shadow: '0 10px 30px rgba(0,0,0,.42)', heading: 'clamp(28px, 6vw, 42px)',
+  },
+  mono: {
+    bg: '#FAFAFA', surface: '#FFFFFF', ink: '#111111', sub: '#6E6E6E',
+    accent: '#111111', line: '#E2E2E2', radius: '2px',
+    font: '-apple-system, "PingFang SC", "Helvetica Neue", sans-serif',
+    shadow: 'none', heading: 'clamp(30px, 6vw, 46px)',
+  },
 };
 
 export const TAGS = [
@@ -89,6 +110,9 @@ export const TAGS = [
   { key: '小游戏', label: '小游戏' },
   { key: '页面', label: '页面' },
   { key: '自动化', label: '自动化' },
+  { key: '表单', label: '表单' },
+  { key: '长文', label: '长文' },
+  { key: '商品', label: '商品' },
   { key: '其他', label: '其他' },
 ];
 
@@ -99,6 +123,9 @@ export const RECIPES = [
   { text: '做一个能记录每天喝水与步数的健康看板', tag: '工具', style: 'product' },
   { text: '把班级值日表和作业提醒合成一个自动化面板', tag: '自动化', style: 'swiss' },
   { text: '给学校科技节做一个可报名的活动落地页', tag: '页面', style: 'editorial' },
+  { text: '把家长会报名做成一个能直接发到群里的表单', tag: '表单', style: 'ios' },
+  { text: '把这次研学记录整理成一篇能发公众号的长文', tag: '长文', style: 'mono' },
+  { text: '给社团的帆布袋做一个能直接下单的商品页', tag: '商品', style: 'noir' },
 ];
 
 export const COPY = {

@@ -76,6 +76,12 @@ export const EN = {
   '编辑风': 'Editorial',
   '瑞士网格': 'Swiss grid',
   '产品风': 'Product',
+  'iOS 原生': 'iOS native',
+  '夜间深色': 'Night',
+  '极简黑白': 'Mono',
+  '系统字 · 分组列表 · 系统蓝': 'SF · grouped list · system blue',
+  '近黑底 · 冷青强调 · 玻璃底栏': 'Near-black · teal · glass bar',
+  '细线 · 2px 圆角 · 无第二色': 'Hairlines · 2px · one ink',
   '衬线标题 · 纸白 · 大留白': 'Serif · paper · space',
   '无衬线 · 强对齐 · 单一强调': 'Sans · strict grid',
   '克制圆角 · 微阴影 · 动效轻': 'Soft radius · light motion',
@@ -83,6 +89,9 @@ export const EN = {
   '小游戏': 'Game',
   '页面': 'Page',
   '自动化': 'Automation',
+  '表单': 'Form',
+  '长文': 'Article',
+  '商品': 'Product page',
   '其他': 'Other',
 
   // status / roles / stages

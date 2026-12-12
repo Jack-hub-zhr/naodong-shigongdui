@@ -99,6 +99,32 @@ body: min-height:100dvh; background:#000000; color:#FFFFFF; padding:0 0 24px
 .kpis: 一张卡 #1C1C1E、圆角 16px，内部三列，列间 1px hairline；34px/700 tabular-nums + 12px 60% 白标签 + 12px 对比说明
 .timeline: 卡 #1C1C1E，内部左侧 1px 竖线 + 7px 节点（当前项强调色 + 30% 光环），行高 44px
 .table: 卡 #1C1C1E，行高 44px，只有极淡横线，状态 7px 色点 + 文字，不要整行填色`;
+  if (tag === '表单') return `结构骨架（照着实现，不要简化）：
+body: min-height:100dvh; background:#F2F2F7; color:#000; padding:0 0 24px
+.nav: 44px 高，左侧标题 17px/600，右侧 Plain「取消」；底部 1px rgba(60,60,67,.29)
+.form: max-width:560px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:24px
+分组: 每组一张白卡（border-radius:16px; overflow:hidden），组标题 13px #8E8E93（卡外，左 16px）
+字段: 行高 44–52px，左 17px 标签、右 17px 输入（方向右对齐、无边框、透明底），行间 hairline 从 16px 起；多行字段 96px 高
+必填与限制: 13px #8E8E93 写在字段下方 6px；校验失败用 #FF3B30 13px 同位置替换
+底部: 50px Filled 提交按钮（圆角 10px，移动端全宽）+ 13px 说明（提交后会发生什么）
+提交后: 同页切到结果面板（44px 线条勾选图标 + 22px/600 标题 + 15px 说明 + Plain「再填一份」），不要跳转页面`;
+  if (tag === '长文') return `结构骨架（照着实现，不要简化）：
+body: min-height:100dvh; background:#FFFFFF; color:#111111; padding:0 0 96px
+.page: max-width:680px; margin:0 auto; padding:24px 20px
+头部: 13px 分类（强调色，仅此一处）+ 标题 34px/700/1.2 + 15px 摘要（#6E6E6E）+ 13px 作者与日期
+目录: 章节 ≥4 时给一张 inset 卡（圆角 12px，行 40px，13px 文字），否则省略
+正文: 17px、行高 1.75；h2 22px/600 上间距 40px、下 12px；段落间距 16px
+引用: 左侧 2px 强调色 + 15px #6E6E6E + 上下 16px；代码/数据块 13px 等宽 + #F2F2F7 底 + 10px 圆角
+结尾: 1px hairline + 一行反馈（Plain「有用」「没用」，点击后给出 13px 反馈文案）
+返回顶部或下一篇用 Plain 文字链接，不要浮动圆按钮`;
+  if (tag === '商品') return `结构骨架（照着实现，不要简化）：
+body: min-height:100dvh; background:#F2F2F7; color:#000; padding:0 0 96px
+.nav: 44px 高，左侧返回 chevron，右侧 Plain「分享」
+.hero: 16:9 图位（渐变色块或纹理，圆角 16px，内放 13px 说明文字），下方 12px 间距
+.head: padding:0 16px；标题 28px/700 + 价格 28px/700 tabular-nums（强调色）+ 13px 副信息（库存/规格）
+可选规格: 一组 chip（44px 高、10px 圆角、选中强调色 12% 底 + 强调色文字）
+分组: 白卡内 44px 行，左侧 17px 标题、右侧 15px 值 + chevron；说明用可折叠（点击展开 15px 正文）
+底部: fixed 毛玻璃条（blur、上 hairline、安全区内边距），左价格 17px/600、右 50px Filled「加入」；移动端按钮宽 min 140px`;
   return `结构骨架（照着实现，不要简化）：
 body: min-height:100dvh; background:#F2F2F7; color:#000; padding:0 0 96px
 .nav: 44px 高，毛玻璃 + 顶部无边框（页面未滚动时不显示 hairline）；滚动后标题 17px/600 居中
@@ -166,6 +192,9 @@ function styleBrief(styleKey) {
     editorial: '编辑风：纸白底 #F7F4EE、衬线大标题、单一赭红强调、大留白、细规则线；禁止渐变、玻璃拟态、密集卡片。',
     swiss: '瑞士网格：无衬线、强左对齐、黑白灰、一个高饱和红强调、圆角 0；禁止居中排版、装饰插画、超过 12px 圆角。',
     product: '产品风：深色或纸白外壳、8–10px 圆角、一层微阴影、一个暖黄强调、克制动效；禁止紫蓝渐变、发光边框、三种强调色。',
+    ios: 'iOS 原生：底色 #F2F2F7、白色分组卡、系统蓝 #007AFF 单一强调、17px 正文、12–16px 圆角、无阴影；用 inset grouped 列表与行尾 chevron，禁止渐变、玻璃卡片、彩色图标。',
+    noir: '夜间深色：近黑底 #08090B、卡面 #12141A、冷青强调 #4FB8A8、细线 #23262D、16–26px 圆角；底栏与导航可用半透明玻璃与 blur，内容卡不要发光。',
+    mono: '极简黑白：纸白 #FAFAFA、黑字 #111、1px hairline、2px 圆角、主按钮黑底白字，没有第二个强调色；禁止阴影、渐变、彩色图标与大圆角。',
   };
   return map[styleKey] || map.product;
 }
@@ -191,7 +220,9 @@ ${chosen || '（暂无，先用最稳妥路径）'}
 
 ${builderLayout(p.tag)}
 
-视觉方向：严格按系统提示里的「设计工艺」与「本类美术方向」执行——配色、字号阶梯、间距、圆角、阴影只用那里给出的那一套，不要再自创第二套风格，也不要混入其它风格（不用衬线大标题 + 米色 + 陶土这种已过时的组合，也不用紫蓝科技风）。
+外观档位（用户已选，必须照做，它只覆盖配色/字体/圆角/阴影，结构与交互仍按 iOS 基线与本类版式）：
+${styleBrief(p.style)}
+视觉方向：除上面这一档之外，不要再自创第二套风格，也不要混入其它风格（不用紫蓝科技风）。字号阶梯、间距、行高、控件形态一律沿用记忆卡里的 iOS 尺度。
 硬约束：先在最相关的 4 个元素上分别写好 data-acceptance="A1" / "A2" / "A3" / "A4"（四个独立元素，缺一个会被驳回），骨架阶段就要写好；首屏必须是一个 hero 区，H1 后紧跟一句 8 字以上的 <p class="lead">；颜色只用 :root 里定义的 var(--bg/--surface/--line/--ink/--ink-2/--accent)，不要另定义主色；底色与文字色必须来自同一套色板，禁止深色页面里出现纯白 hero 或浅字白底；正文不小于 14px；每屏只放一个主按钮；禁止紫蓝渐变、默认蓝链接、Lorem 与示例文本。
 
 第 ${p.round} 轮产物。
@@ -432,8 +463,11 @@ export function inspect(html, spec) {
   push('A7', '首屏主张', h1.length >= 2 && lead,
     !h1 ? '首屏没有 H1' : !lead ? 'H1 后缺少一句解释' : `H1「${h1.slice(0, 28)}」+ 一句解释`);
 
-  // 注意：placeholder="…" 是合法属性，只有作为可见文案出现才算演示文本
-  const visibleText = lower.replace(/placeholder\s*=\s*("[^"]*"|'[^']*')/g, ' attr ');
+  // 注意：placeholder 属性与 ::placeholder 伪元素都是合法用法，只有作为可见文案出现才算演示文本
+  const visibleText = lower
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/placeholder\s*=\s*("[^"]*"|'[^']*')/g, ' attr ')
+    .replace(/::?placeholder/g, ' ');
   const filler = ['placeholder', '示例文本', '这里放', '点击编辑', 'your text here', '敬请期待'];
   const fillHit = filler.filter((t) => visibleText.includes(t));
   push('A8', '无演示文本', fillHit.length === 0,
@@ -498,7 +532,7 @@ function designAudit(html, spec) {
   const widths = (String(html).match(/max-width\s*:\s*(\d{3,4})px/gi) || [])
     .map((m) => parseFloat(m.replace(/[^0-9.]/g, '')))
     .filter((n) => n >= 640 && n <= 1200);
-  if (!widths.length && /^(页面|工具|自动化)$/.test(String(spec?.tag || ''))) issues.push('没有 640–1200px 的版心（max-width）');
+  if (!widths.length && /^(页面|工具|自动化|表单|长文|商品)$/.test(String(spec?.tag || ''))) issues.push('没有 640–1200px 的版心（max-width）');
 
   const bodySize = (css.match(/body\s*\{[^}]*font-size\s*:\s*(\d+(?:\.\d+)?)px/i) || [])[1];
   if (bodySize && parseFloat(bodySize) < 14) issues.push(`正文字号 ${bodySize}px 偏小`);
