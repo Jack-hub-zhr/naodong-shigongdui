@@ -1148,7 +1148,10 @@ input, textarea { font: inherit; color: inherit; }
   .handoff-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 11px 12px; }
   .handoff-route { grid-column: 1 / -1; }
   .handoff-main span { white-space: normal; }
-  .style-chips { grid-template-columns: 1fr; }
+  .style-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .style-chip { padding: 8px 9px; }
+  .style-chip b { font-size: 12.5px; }
+  .style-chip span { font-size: 11px; margin-top: 2px; }
   .deliver-actions .btn { flex: 1 1 auto; min-height: 40px; }
   .status-sentence { font-size: 13px; }
   .advanced-row { grid-template-columns: 1fr; gap: 4px; }
