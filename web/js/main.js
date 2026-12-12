@@ -3,6 +3,7 @@
 import {
   BRAND, COPY, ICONS, LOGO_SVG, ROLES, ROLE_ICONS, TAGS, RECIPES, API, STYLES,
 } from './config.js';
+import { styleThumb, TAG_ICONS } from './thumbs.js';
 import {
   state, KEYS, STAGES, STATUS, loadTheme, loadState, saveNow, scheduleSave,
   setRoute, setThemeUser, newProject, touch, addLog, deriveAgents, workingCount,
@@ -547,12 +548,12 @@ function ideaHtml() {
           ${ui.advanced ? `<div class="advanced-body">
             <div class="advanced-row"><span class="label">风格</span>
               <div class="style-chips">
-                ${STYLES.map((x) => `<button class="style-chip" type="button" data-style="${x.key}" aria-pressed="${styleKey === x.key}"><b>${x.label}</b><span>${x.note}</span></button>`).join('')}
+                ${STYLES.map((x) => `<button class="style-chip" type="button" data-style="${x.key}" aria-pressed="${styleKey === x.key}" title="${x.label} · ${x.note}"><span class="style-chip-text"><b>${x.label}</b><span>${x.note}</span></span>${styleThumb(x.key)}</button>`).join('')}
               </div>
             </div>
             <div class="advanced-row"><span class="label">类型</span>
               <div class="chips" id="tag-chips">
-                ${TAGS.map((t) => `<button class="chip" type="button" data-tag="${t.key}" aria-pressed="${state.tag === t.key}">${t.label}</button>`).join('')}
+                ${TAGS.map((t) => `<button class="chip" type="button" data-tag="${t.key}" aria-pressed="${state.tag === t.key}">${TAG_ICONS[t.key] || ''}<span>${t.label}</span></button>`).join('')}
               </div>
             </div>
           </div>` : ''}
