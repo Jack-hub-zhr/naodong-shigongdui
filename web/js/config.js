@@ -65,7 +65,7 @@ export const STYLES = [
   { key: 'swiss', label: '瑞士网格', note: '无衬线 · 强对齐 · 单一强调' },
   { key: 'product', label: '产品风', note: '克制圆角 · 微阴影 · 动效轻' },
   { key: 'ios', label: 'iOS 原生', note: '系统字 · 分组列表 · 系统蓝' },
-  { key: 'noir', label: '夜间深色', note: '近黑底 · 冷青强调 · 玻璃底栏' },
+  { key: 'noir', label: '夜间深色', note: '近黑底 · 冷青 · 玻璃底栏' },
   { key: 'mono', label: '极简黑白', note: '细线 · 2px 圆角 · 无第二色' },
 ];
 
