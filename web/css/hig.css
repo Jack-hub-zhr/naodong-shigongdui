@@ -857,17 +857,17 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .dot.idle { background: var(--text-3); }
 .crew-head .live { color: var(--text-3); }
 
-/* 署名与页脚：归属信息降到最低层级，去掉渐变胶囊 */
+/* 署名：与 eyebrow 同一行的小字标，无底色无描边，只做归属 */
+.eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .model-credit {
-  height: auto; padding: 0; margin: 0; border: 0; border-radius: 0; background: none;
-  color: var(--text-3); font-size: 12.5px; line-height: 1.5; text-decoration: none;
-  display: inline-block;
+  display: inline-flex; align-items: center; gap: 6px; height: 20px;
+  padding: 0; margin: 0; border: 0; border-radius: 0; background: none;
+  color: var(--text-3); text-decoration: none; flex: 0 0 auto;
 }
-.model-credit:hover { background: none; color: var(--text-2); text-decoration: underline; }
-.model-credit img { display: none; }
-.model-credit span { font-size: 12.5px; font-weight: 400; }
-.idea-foot { margin: 28px 0 8px; padding-top: 14px; border-top: 1px solid var(--hair); text-align: right; }
+.model-credit:hover { color: var(--text-2); background: none; }
+.model-credit img { height: 14px; width: auto; max-width: 88px; object-fit: contain; display: block; opacity: .9; }
+.model-credit span { font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1; white-space: nowrap; }
 @media (max-width: 760px) {
-  .model-credit, .model-credit span { font-size: 12px; height: auto; margin: 0; padding: 0; border: 0; }
-  .idea-foot { margin: 18px 0 4px; text-align: left; }
+  .model-credit img { height: 13px; max-width: 82px; }
+  .model-credit span { font-size: 11.5px; }
 }

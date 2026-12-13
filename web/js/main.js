@@ -540,7 +540,13 @@ function ideaHtml() {
   const styleSummary = styleKey === 'auto' ? `自动 · ${styleLabel(resolvedKey)}` : style.label;
   const deviceSummary = devices.length === ALL_DEVICES.length ? '三端' : devices.map((d) => (DEVICES.find((x) => x.key === d) || {}).label).join('/');
   return `
-  <div class="eyebrow">${tr('工作台 · 新建项目', 'Workspace · New project')}</div>
+  <div class="eyebrow-row">
+    <div class="eyebrow">${tr('工作台 · 新建项目', 'Workspace · New project')}</div>
+    <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener">
+      <img src="assets/deepseek-logo.svg" alt="DeepSeek" width="96" height="16">
+      <span>${en ? 'by Big Fat Fish' : '由大肥鱼为您服务'}</span>
+    </a>
+  </div>
   <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
   <p class="page-lead">${COPY.lead.idea}</p>
 
@@ -597,9 +603,6 @@ function ideaHtml() {
         <div class="team-row"><b>打磨者</b><span>收字、收色、收动效</span></div>
       </div>
     </aside>
-  </div>
-  <div class="idea-foot">
-    <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener">DeepSeek · ${en ? 'served by Big Fat Fish' : '由大肥鱼为您服务'}</a>
   </div>
 `;
 }
