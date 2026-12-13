@@ -857,17 +857,38 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .dot.idle { background: var(--text-3); }
 .crew-head .live { color: var(--text-3); }
 
-/* 署名：与 eyebrow 同一行的小字标，无底色无描边，只做归属 */
+/* 署名：统一单色蓝 + 圆头荧光笔高亮，和 eyebrow 同一行 */
 .eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .model-credit {
-  display: inline-flex; align-items: center; gap: 6px; height: 20px;
-  padding: 0; margin: 0; border: 0; border-radius: 0; background: none;
-  color: var(--text-3); text-decoration: none; flex: 0 0 auto;
+  --ds-blue: #4D6BFE;
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  height: 22px; padding: 0 4px 0 2px; margin: 0; border: 0; border-radius: 0;
+  color: var(--ds-blue); text-decoration: none; flex: 0 0 auto;
+  isolation: isolate;
 }
-.model-credit:hover { color: var(--text-2); background: none; }
-.model-credit img { height: 14px; width: auto; max-width: 88px; object-fit: contain; display: block; opacity: .9; }
-.model-credit span { font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+/* 荧光笔只涂在文字上：圆头、略倾斜、左收右放，像手涂的一条 */
+.model-credit .ds-note {
+  position: relative; isolation: isolate; font-size: 12px; font-weight: 500;
+  letter-spacing: 0; line-height: 1.2; white-space: nowrap; padding: 1px 1px 0;
+}
+.model-credit .ds-note::before {
+  content: ""; position: absolute; z-index: -1;
+  left: -5px; right: -6px; top: 50%; height: 17px; transform: translateY(-50%) rotate(-.7deg);
+  border-radius: 8px;
+  background: rgba(77, 107, 254, .18);
+}
+.model-credit:hover .ds-note::before { background: rgba(77, 107, 254, .3); }
+[data-theme="dark"] .model-credit { --ds-blue: #7C93FF; }
+[data-theme="dark"] .model-credit .ds-note::before { background: rgba(124, 147, 255, .22); }
+[data-theme="dark"] .model-credit:hover .ds-note::before { background: rgba(124, 147, 255, .34); }
+.model-credit .ds-mark {
+  display: block; width: 86px; height: 15px; background: currentColor;
+  -webkit-mask: url("../assets/deepseek-logo.svg") no-repeat center / contain;
+  mask: url("../assets/deepseek-logo.svg") no-repeat center / contain;
+}
 @media (max-width: 760px) {
-  .model-credit img { height: 13px; max-width: 82px; }
-  .model-credit span { font-size: 11.5px; }
+  .model-credit { height: 20px; padding: 0 4px; gap: 5px; }
+  .model-credit .ds-note::before { height: 15px; left: -4px; right: -5px; }
+  .model-credit .ds-mark { width: 74px; height: 13px; }
+  .model-credit .ds-note { font-size: 11px; }
 }

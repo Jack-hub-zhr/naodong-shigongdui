@@ -542,9 +542,9 @@ function ideaHtml() {
   return `
   <div class="eyebrow-row">
     <div class="eyebrow">${tr('工作台 · 新建项目', 'Workspace · New project')}</div>
-    <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener">
-      <img src="assets/deepseek-logo.svg" alt="DeepSeek" width="96" height="16">
-      <span>${en ? 'by Big Fat Fish' : '由大肥鱼为您服务'}</span>
+    <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener" aria-label="DeepSeek · ${en ? 'by Big Fat Fish' : '由大肥鱼为您服务'}">
+      <span class="ds-mark" aria-hidden="true"></span>
+      <span class="ds-note">${en ? 'by Big Fat Fish' : '由大肥鱼为您服务'}</span>
     </a>
   </div>
   <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
