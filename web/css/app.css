@@ -523,17 +523,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 .segmented button[aria-selected="true"] { background: var(--elev); color: var(--text); border: 1px solid var(--line-strong); }
 .autofollow { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-3); }
-.switch {
-  width: 30px; height: 17px; border-radius: 9px; background: var(--surface-2);
-  border: 1px solid var(--line-strong); position: relative; flex: 0 0 auto;
-  transition: background 0.2s;
-}
-.switch::after {
-  content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%;
-  background: var(--text-3); transition: transform 0.2s, background 0.2s;
-}
-.switch[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); }
-.switch[aria-checked="true"]::after { transform: translateX(13px); background: var(--accent); }
+/* switch 的尺寸与形态统一由 hig.css 定义，这里不再重复，避免两套互相打架 */
 
 .log-card { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .log-card-head {
