@@ -118,14 +118,14 @@ export const ALL_DEVICES = DEVICES.map((d) => d.key);
 // 「自动」档：按内容与关键词决定外观，选完仍可手动改。
 const STYLE_KEYWORDS = [
   ['ios', /(ios|苹果|原生|系统蓝|apple|iphone|ipad)/i],
-  ['noir', /(夜间|深色|暗色|科技|硬件|主机|霓虹|赛博|音乐|游戏机|夜间模式)/],
+  ['noir', /(夜间|深色|暗色|霓虹|赛博|夜间模式|主机|游戏机|DJ|午夜)/],
   ['mono', /(极简|黑白|报纸|文字|文章|公众号|长文|阅读|文档|杂志排版)/],
-  ['editorial', /(文艺|咖啡|餐厅|书店|手作|展览|邀请|婚礼|纸|杂志|诗集|独立)/],
+  ['editorial', /(婚礼|邀请函|诗集|手作|画册|纪念册)/],
   ['swiss', /(网格|对齐|报表|数据|仪表|面板|效率|清单|流程|监控)/],
   ['product', /(app|应用|工具|看板|健康|日历|表单|习惯|待办|记账)/i],
 ];
 
-const STYLE_BY_TAG = { 工具: 'product', 小游戏: 'product', 页面: 'editorial', 自动化: 'swiss', 表单: 'ios', 长文: 'mono', 商品: 'noir', 其他: 'product' };
+const STYLE_BY_TAG = { 工具: 'product', 小游戏: 'product', 页面: 'ios', 自动化: 'swiss', 表单: 'ios', 长文: 'mono', 商品: 'noir', 其他: 'ios' };
 
 export function resolveStyle(key, tag, prompt) {
   if (key && key !== 'auto') return key;

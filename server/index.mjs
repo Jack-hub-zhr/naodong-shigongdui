@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { briefFor } from './design-system.mjs';
+import { craftBriefFor, CORPUS_SOURCES } from './design-corpus.mjs';
 import https from 'node:https';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -386,7 +387,12 @@ async function handleRequest(req, res) {
 
   if (pathname === '/api/models') {
     if (req.method !== 'GET') throw new ApiError(405, 'HTTP', '请求方法不允许', { Allow: 'GET' });
-    sendJson(res, 200, { models: modelsStatus(), primary: primaryModel().id, keyed: KEYED_CONFIGURED });
+    sendJson(res, 200, {
+      models: modelsStatus(),
+      primary: primaryModel().id,
+      keyed: KEYED_CONFIGURED,
+      design: { platform: 'iOS 26 / iPadOS 26 (no liquid glass)', corpus: CORPUS_SOURCES.length },
+    });
     return;
   }
 
@@ -399,7 +405,7 @@ async function handleRequest(req, res) {
     const input = validateCompletionRequest(await readJson(req));
     // 平台设计语言是常量：作为第一段 system 前缀注入，字节级稳定，命中 DeepSeek 前缀缓存。
     // 前端因此不必每轮重复拼装整份规范。
-    const brief = briefFor(input.role);
+    const brief = [briefFor(input.role), craftBriefFor(input.role)].filter(Boolean).join('\n\n');
     if (brief) input.system = `${brief}\n\n${input.system}`;
     try {
       const result = await completeModel(input);
