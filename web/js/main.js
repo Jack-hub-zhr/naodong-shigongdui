@@ -333,7 +333,7 @@ function renderTopbar() {
     <div class="topbar-actions">
       <span class="status-chip"><span class="dot ${agents.some((a) => ['working', 'thinking', 'reviewing'].includes(a.state)) ? 'run' : 'ok'}"></span>${agents.some((a) => ['working', 'thinking', 'reviewing'].includes(a.state)) ? workingCount(agents) + ' 人在忙' : '服务在线'}</span>
       <button class="search-pill" id="open-palette" type="button" aria-label="搜索与命令">
-        ${ICONS.search}<span>搜索</span><kbd>⌘K</kbd>
+        ${ICONS.search}<span>搜索</span>${HAS_KEYBOARD ? '<kbd class="kbd-hint">' + MOD + (IS_MAC ? '' : ' ') + 'K</kbd>' : ''}
       </button>
       <button class="crew-trigger" id="open-crew" type="button" aria-label="打开团队状态台">
         ${ICONS.sliders}<span class="label">团队</span>
@@ -518,6 +518,16 @@ function statusPillOf(item) {
   return pill(badgeOf(item.status), tone);
 }
 
+// 快捷键提示按平台渲染：Mac 显示 ⌘，其余显示 Ctrl；触屏隐藏键盘提示
+const IS_MAC = (() => {
+  try {
+    const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    return /mac|iphone|ipad|ipod/i.test(plat);
+  } catch (e) { return false; }
+})();
+const MOD = IS_MAC ? '\u2318' : 'Ctrl';
+const HAS_KEYBOARD = (() => { try { return !window.matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return true; } })();
+
 function ideaHtml() {
   const en = getLang() === 'en';
   const p = state.project;
@@ -532,10 +542,6 @@ function ideaHtml() {
   return `
   <div class="eyebrow">${tr('工作台 · 新建项目', 'Workspace · New project')}</div>
   <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
-  <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener" aria-label="DeepSeek · 由大肥鱼为您服务">
-    <img src="assets/deepseek-logo.svg" alt="DeepSeek" width="143" height="23">
-    <span>${getLang() === 'en' ? 'served by Big Fat Fish' : '由大肥鱼为您服务'}</span>
-  </a>
   <p class="page-lead">${COPY.lead.idea}</p>
 
   <div class="promise-row"><span class="dot ok"></span><span>${en ? '2–5 min' : '预计 2–5 分钟'}</span><span>·</span><span>${en ? 'max 3 rounds' : '最多 3 轮'}</span><span>·</span><span>${en ? 'asks at most 3 times' : '关键处最多问 3 次'}</span></div>
@@ -544,7 +550,7 @@ function ideaHtml() {
   <div class="idea-grid">
     <div class="idea-main">
       <div class="composer">
-        <textarea id="composer-input" placeholder="${esc(COPY.placeholder)}" enterkeyhint="send" aria-label="项目想法">${esc(state.draft)}</textarea>
+        <textarea id="composer-input" placeholder="${esc(COPY.placeholder)}" enterkeyhint="enter" aria-label="项目想法">${esc(state.draft)}</textarea>
         <div class="composer-error" id="composer-error" hidden></div>
         <div class="composer-advanced">
           <button class="advanced-toggle" id="toggle-advanced" type="button" aria-expanded="${ui.advanced}">
@@ -570,7 +576,7 @@ function ideaHtml() {
           </div>` : ''}
         </div>
         <div class="composer-foot">
-          <div class="composer-hint">${ICONS.info}<span>${COPY.queueHint}</span></div>
+          <div class="composer-hint">${ICONS.info}<span>${HAS_KEYBOARD ? `${MOD}${IS_MAC ? '' : ' '}↵ ${tr('交给团队 · 可暂停', 'to hand over · pausable')}` : tr('写好后点「开始制作」· 可暂停', 'tap “Start” when ready · pausable')}</span></div>
           <button class="btn primary" id="dispatch" type="button">${COPY.dispatch} <span class="arrow">→</span></button>
         </div>
       </div>
@@ -592,7 +598,9 @@ function ideaHtml() {
       </div>
     </aside>
   </div>
-
+  <div class="idea-foot">
+    <a class="model-credit" href="https://www.deepseek.com" target="_blank" rel="noopener">DeepSeek · ${en ? 'served by Big Fat Fish' : '由大肥鱼为您服务'}</a>
+  </div>
 `;
 }
 
@@ -691,17 +699,18 @@ function pauseBanner(p) {
       <span class="act"><button class="btn small primary" id="resume-task" type="button">继续任务</button></span>
     </div>`;
   }
+  const restore = p.draftSnapshot ? '<button class="btn small" data-restore-draft type="button">恢复刚才的输入</button>' : '';
   if (isQuotaPause(p)) {
     return `<div class="pause-banner pause-error">
       <span class="dot err"></span>
       <span><b>这轮没有成功</b> ${secs != null ? `· 免费额度暂时用完，${secs} 秒后自动重试` : '· 免费额度暂时用完'}</span>
-      <span class="act"><button class="btn small" id="resume-now" type="button">立即重试</button><button class="btn small" data-nav="profile" type="button">换模型</button></span>
+      <span class="act">${restore}<button class="btn small" id="resume-now" type="button">立即重试</button><button class="btn small" data-nav="profile" type="button">换模型</button></span>
     </div>`;
   }
   return `<div class="pause-banner pause-error">
     <span class="dot err"></span>
     <span><b>${reason.long}</b> ${secs != null ? `，${secs} 秒后自动续跑` : '，需要你换一个可用连接或立即重试'}</span>
-    <span class="act"><button class="btn small" id="resume-now" type="button">立即重试</button><button class="btn small" data-nav="profile" type="button">换模型</button></span>
+    <span class="act">${restore}<button class="btn small" id="resume-now" type="button">立即重试</button><button class="btn small" data-nav="profile" type="button">换模型</button></span>
   </div>`;
 }
 
@@ -1823,6 +1832,19 @@ document.addEventListener('click', (ev) => {
     continueNow();
     return;
   }
+  if (ev.target.closest('[data-restore-draft]')) {
+    const snap = state.project && state.project.draftSnapshot;
+    if (snap) {
+      state.draft = snap;
+      state.project.draftSnapshot = null;
+      try { localStorage.setItem(KEYS.draft, JSON.stringify(snap)); } catch (e) {}
+      saveNow();
+      setRoute('idea');
+      renderAll();
+      toast('已把刚才那句放回输入框', 'ok');
+    }
+    return;
+  }
   if (ev.target.closest('#dispatch')) { dispatchIdea(); return; }
   if (ev.target.closest('#apply-plan')) { applyPlan(); return; }
   if (ev.target.closest('#reject-plan')) { rejectPlan(); return; }
@@ -1864,7 +1886,6 @@ document.addEventListener('keydown', (ev) => {
 
 document.addEventListener('input', (ev) => {
   if (ev.target.id === 'composer-input') {
-    setTimeout(() => ev.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
     state.draft = ev.target.value;
     try { localStorage.setItem(KEYS.draft, JSON.stringify(state.draft)); } catch (e) {}
   }
@@ -1894,6 +1915,7 @@ function dispatchIdea() {
   const devices = (state.devices && state.devices.length ? state.devices : ALL_DEVICES).slice();
   const choice = state.style || 'auto';
   const project = newProject(text, state.tag);
+  project.draftSnapshot = text;
   project.spec = null;
   project.styleChoice = choice;
   project.devices = devices;
