@@ -391,7 +391,7 @@ async function handleRequest(req, res) {
       models: modelsStatus(),
       primary: primaryModel().id,
       keyed: KEYED_CONFIGURED,
-      design: { platform: 'iOS 26 / iPadOS 26 (no liquid glass)', corpus: CORPUS_SOURCES.length },
+      design: { platform: 'iOS 26 / iPadOS 26 (no liquid glass)', principles: CORPUS_SOURCES[0].doc, rules: CORPUS_SOURCES[0].rules },
     });
     return;
   }
