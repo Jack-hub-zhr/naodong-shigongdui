@@ -3,7 +3,7 @@
 
 import { stageOf, callsToday } from './store.js';
 import { STYLE_TOKENS } from './config.js';
-import { designSkillFor } from './design-skill.js';
+import { designSkillFor, deviceBriefFor } from './design-skill.js';
 
 // prompts
 const COMMON = `你在「ForgeCrew 团队」里工作。用户只提交一句自然语言想法，团队把它落地成可直接运行的成品。
@@ -36,7 +36,7 @@ export function productUser(prompt, tag) {
 请输出规格 JSON。`;
 }
 
-export function builderSystem(tag = '页面') {
+export function builderSystem(tag = '页面', devices) {
   return `${COMMON}
 你是开发。只按产品给出的规格写代码，不修改规格。
 一次输出完整 HTML 文档，包含内联 CSS 与内联交互脚本，不要输出解释或代码围栏。在 </body> 前放一个非空的 <script id="fc-app">…</script>，直接把整页交互写完，不要留空占位，不要写 on* 内联属性。
@@ -54,15 +54,15 @@ export function builderSystem(tag = '页面') {
 11. 正文与卡片文字对比度必须 ≥ 4.5:1；禁止浅字压浅底、深灰压灰白渐变，必要时加深文字或换底色
 12. 颜色一律走你在 :root 里定义的 --bg / --surface / --line / --ink / --ink-2 / --accent；不要另起一套主色，也不要用外壳的深色 fc token（会让浅色页面变黑）
 
-视觉基线（iOS 18 原生感，达不到视为未完成）：
+视觉基线（iOS 26 / iPadOS 26 原生感，不含液态玻璃，达不到视为未完成）：
 - 顶部 :root 只定义这组变量并全站复用：--bg / --surface / --line / --ink / --ink-2 / --accent / --fill
 - 正文 17px / 行高 1.45；Large Title 34px 字重 700（仅首屏一次）；Footnote 13px
 - 字体栈：-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif
-- 间距 8 的倍数；圆角 10 / 12–16 / 26 三档；触控 ≥44px；数字 tabular-nums 且不加 letter-spacing
+- 间距 4/8 的倍数；圆角 12 / 20 / 28 三档；触控 ≥44px；数字 tabular-nums 且不加 letter-spacing；按钮不做胶囊、不做渐变
 - 禁止 Material FAB、紫蓝渐变、双色渐变文字、全站大圆角、内容卡投影、emoji 图标、"白底 + 一个按钮 + 一张卡片"的骨架页
 - CSS 至少 80 行，产物目标 5–6.5KB
 
-${designSkillFor(tag)}
+${designSkillFor(tag, devices)}
 
 如果是小游戏，额外要求：
 10. 「开始 / 暂停 / 重开」是独立按钮，放在游戏区正下方，与游戏区至少间隔 16px；禁止绝对定位压在游戏区上
@@ -196,6 +196,7 @@ function styleBrief(styleKey) {
     noir: '夜间深色：近黑底 #08090B、卡面 #12141A、冷青强调 #4FB8A8、细线 #23262D、16–26px 圆角；底栏与导航可用半透明玻璃与 blur，内容卡不要发光。',
     mono: '极简黑白：纸白 #FAFAFA、黑字 #111、1px hairline、2px 圆角、主按钮黑底白字，没有第二个强调色；禁止阴影、渐变、彩色图标与大圆角。',
   };
+  map.auto = '自动：由内容决定一套最合适的外观（工具/看板用产品风，阅读用极简黑白，展示用编辑风，深色科技用夜间），选定后全页只用这一套。';
   return map[styleKey] || map.product;
 }
 
@@ -222,6 +223,7 @@ ${builderLayout(p.tag)}
 
 外观档位（用户已选，必须照做，它只覆盖配色/字体/圆角/阴影，结构与交互仍按 iOS 基线与本类版式）：
 ${styleBrief(p.style)}
+${deviceBriefFor(p.devices)}
 视觉方向：除上面这一档之外，不要再自创第二套风格，也不要混入其它风格（不用紫蓝科技风）。字号阶梯、间距、行高、控件形态一律沿用记忆卡里的 iOS 尺度。
 硬约束：先在最相关的 4 个元素上分别写好 data-acceptance="A1" / "A2" / "A3" / "A4"（四个独立元素，缺一个会被驳回），骨架阶段就要写好；首屏必须是一个 hero 区，H1 后紧跟一句 8 字以上的 <p class="lead">；颜色只用 :root 里定义的 var(--bg/--surface/--line/--ink/--ink-2/--accent)，不要另定义主色；底色与文字色必须来自同一套色板，禁止深色页面里出现纯白 hero 或浅字白底；正文不小于 14px；每屏只放一个主按钮；禁止紫蓝渐变、默认蓝链接、Lorem 与示例文本。
 
@@ -405,7 +407,7 @@ button{cursor:pointer}
 // review checks
 export const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12'];
 
-export function inspect(html, spec) {
+export function inspect(html, spec, devices) {
   const src = String(html || '');
   const lower = src.toLowerCase();
   const findings = [];
@@ -494,6 +496,23 @@ export function inspect(html, spec) {
 
   const style = designAudit(src, spec);
   push('A14', '设计一致性', style.passed, style.detail);
+
+  const devs = Array.isArray(devices) && devices.length ? devices : ['phone'];
+  const mediaCount = (src.match(/@media\b/gi) || []).length;
+  const fluid = /clamp\(|min\(|max\(/i.test(src);
+  let devPass = true;
+  let devDetail = '';
+  if (devs.length > 1) {
+    devPass = mediaCount > 0;
+    devDetail = devPass ? `${devs.length} 端 · ${mediaCount} 个断点` : '选了多端却没有一个 @media，平板与电脑只会被拉宽';
+  } else if (devs[0] === 'phone') {
+    devPass = /name=["']viewport["']/i.test(src);
+    devDetail = devPass ? '单端（手机）· viewport 已声明' : '缺少 viewport meta';
+  } else {
+    devPass = mediaCount > 0 || fluid;
+    devDetail = devPass ? '单端（' + (devs[0] === 'desktop' ? '电脑' : '平板') + '）· 有断点或流式尺寸' : '缺少断点或流式尺寸';
+  }
+  push('A15', '多端适配', devPass, devDetail);
 
   return { findings, passed: findings.every((f) => f.passed) };
 }
@@ -640,7 +659,7 @@ async function auditContrast(html) {
 }
 
 export async function inspectAsync(html, spec, options = {}) {
-  const report = inspect(html, spec);
+  const report = inspect(html, spec, options.devices);
   if (options.contrast !== false) {
     const extra = await auditContrast(html);
     if (extra) {
@@ -825,7 +844,7 @@ export async function advance(p, deps) {
       case 'build': {
         deps.log('BUILDER', `开始第 ${p.round} 轮产出`);
         startAgent(p, 'builder', p.reworkOrder ? 20 : 8);
-        const shellSystem = `${builderSystem(p.tag)}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 6KB 以内。骨架阶段必须已经在 4 个元素上写好 data-acceptance="A1"…"A4"（各自独立，不能漏）。`;
+        const shellSystem = `${builderSystem(p.tag, p.devices)}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 6KB 以内。骨架阶段必须已经在 4 个元素上写好 data-acceptance="A1"…"A4"（各自独立，不能漏）。`;
         const shellUser = (compact) => `${builderUser(p, { previous: p.artifact?.html })}\n\n本次只输出骨架：head + CSS + body 结构，<script id="fc-app"></script> 留空。不要输出 JS、解释或代码围栏。${compact ? '\n压缩版：CSS 控制在 55–70 行，整份不超过 4.5KB；先保证完整闭合，再删装饰。' : '\nCSS 控制在 70–90 行，整份不超过 6KB；先保证完整闭合，再接视觉装饰。'}`;
         let res;
         try {
@@ -905,7 +924,7 @@ export async function advance(p, deps) {
       }
 
       case 'review': {
-        const report = await inspectAsync(p.artifact?.html || '', p.spec);
+        const report = await inspectAsync(p.artifact?.html || '', p.spec, { devices: p.devices });
         p.report = { round: p.round, at: Date.now(), findings: report.findings, passed: report.passed };
         const failed = failedIds(report);
         stopAgent(p, 'reviewer', report.passed ? 100 : 92);

@@ -2,6 +2,7 @@
 
 import {
   BRAND, COPY, ICONS, LOGO_SVG, ROLES, ROLE_ICONS, TAGS, RECIPES, API, STYLES,
+  DEVICES, ALL_DEVICES, resolveStyle, styleLabel,
 } from './config.js';
 import { styleThumb, TAG_ICONS } from './thumbs.js';
 import {
@@ -522,8 +523,12 @@ function ideaHtml() {
   const p = state.project;
   const agents = deriveAgents(p);
   const online = state.heartbeat.ok !== false;
-  const styleKey = state.style || 'product';
-  const style = STYLES.find((x) => x.key === styleKey) || STYLES[2];
+  const styleKey = state.style || 'auto';
+  const devices = state.devices && state.devices.length ? state.devices : ALL_DEVICES;
+  const resolvedKey = styleKey === 'auto' ? resolveStyle('auto', state.tag, state.draft) : styleKey;
+  const style = STYLES.find((x) => x.key === styleKey) || STYLES.find((x) => x.key === 'product');
+  const styleSummary = styleKey === 'auto' ? `自动 · ${styleLabel(resolvedKey)}` : style.label;
+  const deviceSummary = devices.length === ALL_DEVICES.length ? '三端' : devices.map((d) => (DEVICES.find((x) => x.key === d) || {}).label).join('/');
   return `
   <div class="eyebrow">${tr('工作台 · 新建项目', 'Workspace · New project')}</div>
   <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
@@ -543,13 +548,19 @@ function ideaHtml() {
         <div class="composer-error" id="composer-error" hidden></div>
         <div class="composer-advanced">
           <button class="advanced-toggle" id="toggle-advanced" type="button" aria-expanded="${ui.advanced}">
-            <span>高级选项</span><span class="current">${style.label} · ${tagLabel(state.tag)}</span><span class="chev">${ui.advanced ? '−' : '+'}</span>
+            <span>高级选项</span><span class="current">${styleSummary} · ${tagLabel(state.tag)} · ${deviceSummary}</span><span class="chev">${ui.advanced ? '−' : '+'}</span>
           </button>
           ${ui.advanced ? `<div class="advanced-body">
             <div class="advanced-row"><span class="label">风格</span>
               <div class="style-chips">
-                ${STYLES.map((x) => `<button class="style-chip" type="button" data-style="${x.key}" aria-pressed="${styleKey === x.key}" title="${x.label} · ${x.note}"><span class="style-chip-text"><b>${x.label}</b><span>${x.note}</span></span>${styleThumb(x.key)}</button>`).join('')}
+                ${STYLES.map((x) => `<button class="style-chip${x.key === 'auto' ? ' is-auto' : ''}" type="button" data-style="${x.key}" aria-pressed="${styleKey === x.key}" title="${x.label} · ${x.note}"><span class="style-chip-text"><b>${x.label}</b><span>${x.note}</span></span>${styleThumb(x.key)}</button>`).join('')}
               </div>
+            </div>
+            <div class="advanced-row"><span class="label">适配</span>
+              <div class="chips device-chips" id="device-chips">
+                ${DEVICES.map((d) => `<button class="chip" type="button" data-device="${d.key}" aria-pressed="${devices.includes(d.key)}">${d.icon}<span>${d.label}</span></button>`).join('')}
+              </div>
+              <span class="row-note">${styleKey === 'auto' ? `自动${tr('判断为', 'picks')}「${styleLabel(resolvedKey)}」` : tr('可多选，手机为基线', 'multi-select; phone is baseline')}</span>
             </div>
             <div class="advanced-row"><span class="label">类型</span>
               <div class="chips" id="tag-chips">
@@ -774,7 +785,9 @@ function handoffsHtml(p) {
 }
 
 function projectStyleLabel(p) {
-  return (STYLES.find((x) => x.key === (p?.style || 'product')) || STYLES[2]).label;
+  const key = p?.style || 'auto';
+  const label = styleLabel(key) || styleLabel('product');
+  return p?.styleChoice === 'auto' ? `${label} · 自动` : label;
 }
 
 function taskControls(p) {
@@ -1661,9 +1674,22 @@ document.addEventListener('click', (ev) => {
     return;
   }
 
+  const deviceBtn = ev.target.closest('[data-device]');
+  if (deviceBtn) {
+    const key = deviceBtn.dataset.device;
+    const cur = (state.devices && state.devices.length ? state.devices : ALL_DEVICES).slice();
+    const has = cur.includes(key);
+    if (has && cur.length === 1) { toast('至少保留一端'); return; }
+    const next = has ? cur.filter((x) => x !== key) : [...cur, key];
+    state.devices = ALL_DEVICES.filter((x) => next.includes(x));
+    try { localStorage.setItem('fc-devices', JSON.stringify(state.devices)); } catch (e) {}
+    renderPage();
+    return;
+  }
+
   const styleBtn = ev.target.closest('[data-style]');
   if (styleBtn) {
-    state.style = styleBtn.dataset.style || 'product';
+    state.style = styleBtn.dataset.style || 'auto';
     try { localStorage.setItem('fc-style', state.style); } catch (e) {}
     renderPage();
     return;
@@ -1865,9 +1891,13 @@ function dispatchIdea() {
   if (btn) { btn.disabled = true; btn.textContent = COPY.dispatchPending; }
   state.draft = '';
   try { localStorage.removeItem(KEYS.draft); } catch (e) {}
+  const devices = (state.devices && state.devices.length ? state.devices : ALL_DEVICES).slice();
+  const choice = state.style || 'auto';
   const project = newProject(text, state.tag);
   project.spec = null;
-  project.style = state.style || 'product';
+  project.styleChoice = choice;
+  project.devices = devices;
+  project.style = resolveStyle(choice, state.tag, text);
   project.versions = [];
   project.saluteUntil = Date.now() + 15000;
   project.saluteKind = 'start';

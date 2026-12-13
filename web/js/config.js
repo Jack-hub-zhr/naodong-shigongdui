@@ -61,6 +61,7 @@ export const ROLES = {
 };
 
 export const STYLES = [
+  { key: 'auto', label: '自动', note: '按需求自动搭配' },
   { key: 'editorial', label: '编辑风', note: '衬线 · 纸白 · 留白' },
   { key: 'swiss', label: '瑞士网格', note: '无衬线 · 强对齐' },
   { key: 'product', label: '产品风', note: '圆角 · 微阴影' },
@@ -104,6 +105,39 @@ export const STYLE_TOKENS = {
     shadow: 'none', heading: 'clamp(30px, 6vw, 46px)',
   },
 };
+
+// 适配设备：可多选；手机永远是基线，平板/电脑为增项。
+export const DEVICES = [
+  { key: 'phone', label: '手机', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>' },
+  { key: 'tablet', label: '平板', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M11 18h2"/></svg>' },
+  { key: 'desktop', label: '电脑', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2.5"/><path d="M9 20.5h6M12 16.5v4"/></svg>' },
+];
+
+export const ALL_DEVICES = DEVICES.map((d) => d.key);
+
+// 「自动」档：按内容与关键词决定外观，选完仍可手动改。
+const STYLE_KEYWORDS = [
+  ['ios', /(ios|苹果|原生|系统蓝|apple|iphone|ipad)/i],
+  ['noir', /(夜间|深色|暗色|科技|硬件|主机|霓虹|赛博|音乐|游戏机|夜间模式)/],
+  ['mono', /(极简|黑白|报纸|文字|文章|公众号|长文|阅读|文档|杂志排版)/],
+  ['editorial', /(文艺|咖啡|餐厅|书店|手作|展览|邀请|婚礼|纸|杂志|诗集|独立)/],
+  ['swiss', /(网格|对齐|报表|数据|仪表|面板|效率|清单|流程|监控)/],
+  ['product', /(app|应用|工具|看板|健康|日历|表单|习惯|待办|记账)/i],
+];
+
+const STYLE_BY_TAG = { 工具: 'product', 小游戏: 'product', 页面: 'editorial', 自动化: 'swiss', 表单: 'ios', 长文: 'mono', 商品: 'noir', 其他: 'product' };
+
+export function resolveStyle(key, tag, prompt) {
+  if (key && key !== 'auto') return key;
+  const text = String(prompt || '');
+  for (const [k, re] of STYLE_KEYWORDS) if (re.test(text)) return k;
+  return STYLE_BY_TAG[tag] || 'product';
+}
+
+export function styleLabel(key) {
+  const hit = STYLES.find((s) => s.key === key);
+  return hit ? hit.label : '';
+}
 
 export const TAGS = [
   { key: '工具', label: '工具' },

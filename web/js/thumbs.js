@@ -13,7 +13,16 @@ export function styleThumb(key) {
   const card = (extra) => `<i style="${box(`left:7px;right:7px;background:${surface};border:1px solid ${line};border-radius:${radius};${extra}`)}"></i>`;
 
   let inner = '';
-  if (key === 'editorial') {
+  if (key === 'auto') {
+    // 三端并置：手机 / 平板 / 电脑，表示"自动判断并适配"
+    inner = `<i style="${box(`left:6px;top:12px;width:14px;height:24px;background:${surface};border:1px solid ${accent};border-radius:3px`)}"></i>`
+      + `<i style="${box(`left:8.5px;top:30px;width:6px;height:1px;background:${accent};border-radius:1px;opacity:.6`)}"></i>`
+      + `<i style="${box(`left:23px;top:9px;width:18px;height:26px;background:${surface};border:1px solid ${line};border-radius:4px`)}"></i>`
+      + `<i style="${box(`left:26px;top:14px;width:9px;height:2.5px;background:${ink};border-radius:2px`)}"></i>`
+      + `<i style="${box(`left:26px;top:19px;right:8px;height:1px;background:${line};border-radius:0`)}"></i>`
+      + `<i style="${box(`left:44px;top:16px;width:14px;height:12px;background:${surface};border:1px solid ${line};border-radius:2px`)}"></i>`
+      + `<i style="${box(`left:50px;top:28px;width:2px;height:5px;background:${sub};border-radius:1px`)}"></i>`;
+  } else if (key === 'editorial') {
     inner = `<i style="${box(`left:7px;top:7px;width:30px;height:8px;background:${ink};border-radius:0`)}"></i>`
       + `<i style="${box(`left:7px;top:19px;width:20px;height:3px;background:${sub};border-radius:0`)}"></i>`
       + `<i style="${box(`left:7px;top:26px;right:7px;height:1px;background:${line};border-radius:0`)}"></i>`

@@ -91,7 +91,8 @@ export const state = {
   autofollow: true,
   draft: '',
   tag: '工具',
-  style: 'product',
+  style: 'auto',
+  devices: ['phone', 'tablet', 'desktop'],
   running: false,
   heartbeat: { lastOkAt: 0, lastTryAt: 0, ok: null, provider: '' },
   themeUser: 'system',
@@ -277,7 +278,9 @@ export function loadState() {
   try { state.lang = localStorage.getItem('fc-lang') === 'en' ? 'en' : 'zh'; } catch (e) { state.lang = 'zh'; }
   state.autofollow = read('fc-autofollow', true) !== false;
   state.draft = read(KEYS.draft, '') || '';
-  state.style = read('fc-style', 'product') || 'product';
+  state.style = read('fc-style', 'auto') || 'auto';
+  state.devices = read('fc-devices', ['phone', 'tablet', 'desktop']) || ['phone', 'tablet', 'desktop'];
+  if (!Array.isArray(state.devices) || !state.devices.length) state.devices = ['phone', 'tablet', 'desktop'];
   state.heartbeat = read(KEYS.heartbeat, state.heartbeat) || state.heartbeat;
   if (state.project && !state.projects.some((p) => p.id === state.project.id)) {
     state.projects.push(snapshot(state.project));
