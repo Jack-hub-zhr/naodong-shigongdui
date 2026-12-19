@@ -49,7 +49,7 @@ export function builderSystem(tag = '页面', devices) {
 6. 文案用中文，视觉完成度要高，不要占位骨架
 7. localStorage、sessionStorage、navigator.clipboard、AudioContext 等可能被沙箱禁止的 API，必须写在 try/catch 里；绝不能让一次异常中断整个脚本
 8. 所有按钮必须真实可用：点击后要有可见状态变化（分数、倒计时、文案、面板切换），不能是空函数
-9. 产物控制在 9KB 以内；先保证完整闭合，再接视觉装饰；接近上限时删装饰，绝不能截断
+9. 产物控制在 24KB 以内；先保证完整闭合，再接视觉装饰；接近上限时删装饰，绝不能截断
 10. 任何一轮重做都必须保留上一版的 data-acceptance="A1"…"A4"，不得在改写时丢掉
 11. 正文与卡片文字对比度必须 ≥ 4.5:1；禁止浅字压浅底、深灰压灰白渐变，必要时加深文字或换底色
 12. 颜色一律走你在 :root 里定义的 --bg / --surface / --line / --ink / --ink-2 / --accent；不要另起一套主色，也不要用外壳的深色 fc token（会让浅色页面变黑）
@@ -60,7 +60,7 @@ export function builderSystem(tag = '页面', devices) {
 - 字体栈：-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif
 - 间距 4/8 的倍数；圆角 12 / 20 / 28 三档；触控 ≥44px；数字 tabular-nums 且不加 letter-spacing；按钮不做胶囊、不做渐变
 - 禁止 Material FAB、紫蓝渐变、双色渐变文字、全站大圆角、内容卡投影、emoji 图标、"白底 + 一个按钮 + 一张卡片"的骨架页
-- CSS 至少 80 行，产物目标 5–6.5KB
+- CSS 至少 160 行，产物目标 12–18KB
 
 ${designSkillFor(tag, devices)}
 
@@ -188,13 +188,15 @@ function injectAppScript(html, scriptTag) {
 }
 
 function styleBrief(styleKey) {
+  // 主色三件套：填充色 / 填充上的文字色 / 浅底上的主色文字。禁止模型自己"加深主色"，
+  // 那会把暖黄压成脏棕（见过的真实缺陷）。
   const map = {
-    editorial: '编辑风：纸白底 #F7F4EE、衬线大标题、单一赭红强调、大留白、细规则线；禁止渐变、玻璃拟态、密集卡片。',
-    swiss: '瑞士网格：无衬线、强左对齐、黑白灰、一个高饱和红强调、圆角 0；禁止居中排版、装饰插画、超过 12px 圆角。',
-    product: '产品风：深色或纸白外壳、8–10px 圆角、一层微阴影、一个暖黄强调、克制动效；禁止紫蓝渐变、发光边框、三种强调色。',
-    ios: 'iOS 原生：底色 #F2F2F7、白色分组卡、系统蓝 #007AFF 单一强调、17px 正文、12–16px 圆角、无阴影；用 inset grouped 列表与行尾 chevron，禁止渐变、玻璃卡片、彩色图标。',
-    noir: '夜间深色：近黑底 #08090B、卡面 #12141A、冷青强调 #4FB8A8、细线 #23262D、16–26px 圆角；底栏与导航可用半透明玻璃与 blur，内容卡不要发光。',
-    mono: '极简黑白：纸白 #FAFAFA、黑字 #111、1px hairline、2px 圆角、主按钮黑底白字，没有第二个强调色；禁止阴影、渐变、彩色图标与大圆角。',
+    editorial: '编辑风：纸白底 #F7F4EE、衬线大标题、单一赭红强调、大留白、细规则线。主色三件套：填充 #9A3412 + 白字；浅底文字 #7C2D12；淡底 #F6E7DF。禁止渐变、玻璃拟态、密集卡片。',
+    swiss: '瑞士网格：无衬线、强左对齐、黑白灰、一个高饱和红强调、圆角 0。主色三件套：填充 #D7261E + 白字；浅底文字 #B01A13；淡底 #FBE6E4。禁止居中排版、装饰插画、超过 12px 圆角。',
+    product: '产品风：近黑外壳 #0B0B0C、卡面 #141416、8–10px 圆角、一层微阴影、一个暖金强调。主色三件套：填充 #E8B33B + **黑字 #141416**（金黄色配白字会变成脏棕，绝对禁止）；浅底文字 #E8B33B；淡底 rgba(232,179,59,.14)。禁止紫蓝渐变、发光边框、三种强调色。',
+    ios: 'iOS 原生：底色 #F2F2F7、白色分组卡、系统蓝单一强调、17px 正文、12–16px 圆角、无阴影。主色三件套：填充 #007AFF + 白字；浅底文字 #0064D2；淡底 rgba(0,122,255,.1)。禁止渐变、玻璃卡片、彩色图标。',
+    noir: '夜间深色：近黑底 #08090B、卡面 #12141A、冷青强调 #4FB8A8、细线 #23262D、16–26px 圆角。主色三件套：填充 #4FB8A8 + **深字 #062B27**；浅底文字 #4FB8A8；淡底 rgba(79,184,168,.14)。内容卡不要发光。',
+    mono: '极简黑白：纸白 #FAFAFA、黑字 #111、1px hairline、2px 圆角、主按钮黑底白字，没有第二个强调色。主色三件套：填充 #111 + 白字；浅底文字 #111；淡底 #EFEFEF。禁止阴影、渐变、彩色图标与大圆角。',
   };
   map.auto = '自动：由内容决定一套最合适的外观（工具/看板用产品风，阅读用极简黑白，展示用编辑风，深色科技用夜间），选定后全页只用这一套。';
   return map[styleKey] || map.product;
@@ -226,6 +228,14 @@ ${styleBrief(p.style)}
 ${deviceBriefFor(p.devices)}
 视觉方向：除上面这一档之外，不要再自创第二套风格，也不要混入其它风格（不用紫蓝科技风）。字号阶梯、间距、行高、控件形态一律沿用记忆卡里的 iOS 尺度。
 工艺红线（界面工程准则蒸馏，违反任一条都算不合格）：一屏一个视觉主角、一个强调色；状态只有一个来源；整页一个滚动容器，固定层不遮内容；移动端底栏带安全区、主按钮 390 宽不换行、输入 16px 不放大、可点 ≥44px 且不靠 hover；宽表改行式卡；间距 4px 栅格、同类同尺寸；禁止色相渐变、发光、彩色阴影、emoji 图标、渐变文字；首屏 1280×800 看全、底部空白 ≤30%；文案动作与结果同名、无营销词与感叹号；错误就地可修正、空态给下一步；动效只动 opacity/transform 且有 reduced-motion 降级。
+
+构图配方（决定这一页好不好看，比配色更重要）：
+- 主张区（hero）必须有四件：一行小标签（时间/场景）、一个大标题（一句话说清这是什么，允许一个词用强调色）、一句 12–40 字的说明、一个主操作；旁边放一个「数据卡」（进度条 + 一个大数字），让首屏右侧不空着。
+- 主体分区之间留 40–56px，区块标题 24–28px 且右侧带一行灰色注脚（数量、规则），不要只有标题。
+- 每一页必须有一个视觉主角：时间轴 / 进度条 / 大数字 / 头像组 / 表单流，任选其一做深，其余区块退到次级。
+- 双栏时两列宽度差不超过 1.4 倍（如 1.15fr / .85fr），禁止一列 560 一列 380。
+- 表格、日程、名单都要有「第一列是身份、第二列是时间或数值」的对齐关系；数字右对齐并 tabular-nums。
+- 内容不满一屏时补一块真实的次级内容（进度、须知、常见问题），不留超过 30% 的空白。
 
 硬约束：先在最相关的 4 个元素上分别写好 data-acceptance="A1" / "A2" / "A3" / "A4"（四个独立元素，缺一个会被驳回），骨架阶段就要写好；首屏必须是一个 hero 区，H1 后紧跟一句 8 字以上的 <p class="lead">；颜色只用 :root 里定义的 var(--bg/--surface/--line/--ink/--ink-2/--accent)，不要另定义主色；底色与文字色必须来自同一套色板，禁止深色页面里出现纯白 hero 或浅字白底；正文不小于 14px；每屏只放一个主按钮；禁止紫蓝渐变、默认蓝链接、Lorem 与示例文本。
 
@@ -555,6 +565,27 @@ function designAudit(html, spec) {
     .filter((n) => n >= 640 && n <= 1200);
   if (!widths.length && /^(页面|工具|自动化|表单|长文|商品)$/.test(String(spec?.tag || ''))) issues.push('没有 640–1200px 的版心（max-width）');
 
+  // 暖黄色被"加深"成脏棕：R>G>B 明显、明度偏低、色相落在 32–62 度之间
+  const hexes = uniq((css.match(/#[0-9a-f]{6}\b/gi) || []).map((c) => c.toLowerCase()));
+  const muddy = hexes.filter((hex) => {
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const l = (max + min) / 2 / 255;
+    let h = 0;
+    if (max !== min) {
+      const d = max - min;
+      h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+      h *= 60;
+    }
+    return h >= 32 && h <= 62 && l < 0.42 && b < 60;
+  });
+  if (muddy.length) issues.push(`按钮底色偏脏棕（${muddy.slice(0, 2).join('、')}）：暖黄不能加深来配白字，改用风格档给的主色三件套`);
+
+  // 进度条写 0% 却配了非零名额/计数：数据不自洽
+  const zeroPct = /(^|[>"'\s])0\s*%/.test(String(html)) && /(bar|progress|width\s*:\s*0)/i.test(css);
+  const nonZeroCount = /(剩余|已报|已签|还剩)\s*\d{2,}/.test(String(html));
+  if (zeroPct && nonZeroCount) issues.push('进度条显示 0%，但旁边写了非零名额，数据不自洽（应写成 128/200 与 64%）');
+
   const bodySize = (css.match(/body\s*\{[^}]*font-size\s*:\s*(\d+(?:\.\d+)?)px/i) || [])[1];
   if (bodySize && parseFloat(bodySize) < 14) issues.push(`正文字号 ${bodySize}px 偏小`);
 
@@ -588,7 +619,7 @@ function contrastRatio(a, b) {
 async function auditContrast(html) {
   if (typeof document === 'undefined' || !document.body) return null;
   const frame = document.createElement('iframe');
-  frame.setAttribute('sandbox', 'allow-same-origin');
+  frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:1200px;height:900px;border:0;opacity:0;pointer-events:none';
   const loaded = new Promise((resolve) => {
@@ -660,12 +691,173 @@ async function auditContrast(html) {
   };
 }
 
+// 版式体检：把"感觉丑"换成可核对的数字（1440 与 390 两档真实渲染后测量）。
+// 只报能定位到具体数值的问题，返修单里直接带数字，模型才改得动。
+async function auditLayout(html) {
+  if (typeof document === 'undefined' || !document.body) return [];
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:1440px;height:900px;border:0;opacity:0;pointer-events:none';
+  const loaded = new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    frame.addEventListener('load', finish, { once: true });
+    setTimeout(finish, 1600);
+  });
+  frame.srcdoc = String(html || '');
+  document.body.append(frame);
+  await loaded;
+  await new Promise((r) => setTimeout(r, 120));
+
+  const measure = (width, height) => {
+    frame.style.width = width + 'px';
+    frame.style.height = height + 'px';
+    const doc = frame.contentDocument;
+    const view = doc.defaultView;
+    void doc.body.offsetHeight; // 强制重排
+    const vw = width;
+    const isGray = (rgb) => {
+      if (!rgb || !rgb.startsWith('rgb')) return true;
+      const n = rgb.match(/[\d.]+/g).map(Number);
+      if (n.length > 3 && n[3] < 0.06) return true;
+      return Math.max(n[0], n[1], n[2]) - Math.min(n[0], n[1], n[2]) <= 12;
+    };
+    const out = {
+      width,
+      hOverflow: doc.documentElement.scrollWidth - vw,
+      minFont: 99,
+      smallFonts: 0,
+      tapSmall: [],
+      lastBottom: 0,
+      docH: doc.documentElement.scrollHeight,
+      colRatio: 0,
+      colDetail: '',
+      accentArea: 0,
+      heroCount: 0,
+      fixeds: [],
+    };
+    const all = doc.body ? doc.body.querySelectorAll('*') : [];
+    all.forEach((el) => {
+      const tag = el.tagName;
+      if (/^(SCRIPT|STYLE|META|LINK|HEAD|TITLE|BR)$/i.test(tag)) return;
+      const st = view.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const hasText = el.children.length === 0 && (el.textContent || '').trim().length > 1;
+      if (hasText) {
+        const fs = parseFloat(st.fontSize);
+        if (fs && fs < out.minFont) out.minFont = fs;
+        if (fs && fs < 12.5) out.smallFonts += 1;
+        if (fs >= 28) out.heroCount += 1;
+      }
+      if (/^(BUTTON|A|SELECT|INPUT|TEXTAREA)$/i.test(tag) || el.getAttribute('role') === 'button') {
+        if (rect.height < 36 || rect.width < 28) out.tapSmall.push(tag.toLowerCase() + '(' + Math.round(rect.width) + '×' + Math.round(rect.height) + ')');
+      }
+      if (st.position === 'fixed' || st.position === 'sticky') {
+        out.fixeds.push({ tag: tag.toLowerCase(), h: Math.round(rect.height), pos: st.position, bottom: Math.round(rect.bottom) });
+      }
+      if (st.position !== 'fixed') {
+        const b = rect.bottom + (view.scrollY || 0);
+        if (b > out.lastBottom && rect.width > vw * 0.2) out.lastBottom = b;
+      }
+      const bg = st.backgroundColor;
+      if (bg && !isGray(bg)) out.accentArea += (rect.width * rect.height) / (vw * 900);
+      const gtc = st.display === 'grid' ? st.gridTemplateColumns : '';
+      if (gtc && gtc.split(' ').length === 2 && !out.colRatio) {
+        const tracks = gtc.split(' ').map(parseFloat).filter(Boolean);
+        if (tracks.length === 2 && Math.min(...tracks) > 180) {
+          const ratio = Math.max(...tracks) / Math.min(...tracks);
+          if (ratio > 1.45) { out.colRatio = ratio; out.colDetail = `${Math.round(tracks[0])}/${Math.round(tracks[1])}`; }
+        }
+      }
+    });
+    out.whitespace = Math.max(0, out.docH - out.lastBottom - 24);
+    return out;
+  };
+
+  let desk;
+  let mobile;
+  try {
+    desk = measure(1440, 900);
+    mobile = measure(390, 844);
+  } catch (e) {
+    frame.remove();
+    return [];
+  }
+  frame.remove();
+
+  const findings = [];
+  const ratioOf = (m) => Math.round((m.whitespace / Math.max(m.docH, m.width === 390 ? 844 : 900)) * 100);
+  const emptyOk = desk.docH < 900 ? ratioOf(desk) <= 34 : ratioOf(desk) <= 30;
+  findings.push({
+    id: 'A16',
+    check: '版式密度',
+    passed: emptyOk && !desk.colRatio,
+    detail: !emptyOk
+      ? `页面底部空白占 ${ratioOf(desk)}%（${Math.round(desk.whitespace)}px 空着），内容要撑满或补一块真实次级内容`
+      : desk.colRatio
+        ? `两列宽度 ${desk.colDetail}px，差 ${desk.colRatio.toFixed(1)} 倍，收到 1.4 倍以内`
+        : `底部空白 ${ratioOf(desk)}%，双栏宽度均衡`,
+  });
+
+  const mobileTap = mobile.tapSmall.length;
+  const smallFont = mobile.smallFonts || desk.smallFonts;
+  findings.push({
+    id: 'A17',
+    check: '可点与小字',
+    passed: mobile.hOverflow <= 1 && mobileTap === 0 && smallFont === 0,
+    detail: mobile.hOverflow > 1
+      ? `390 宽横向溢出 ${mobile.hOverflow}px`
+      : mobileTap
+        ? `${mobileTap} 个可点目标小于 36px 高（${mobile.tapSmall.slice(0, 3).join('、')}）`
+        : smallFont
+          ? `有 ${smallFont} 处文字小于 12.5px（最小 ${mobile.minFont.toFixed(1)}px）`
+          : `390 不横滚，可点均 ≥36px，最小字号 ${mobile.minFont.toFixed(1)}px`,
+  });
+
+  const accentPct = Math.round(desk.accentArea * 100);
+  const hasHero = desk.heroCount > 0;
+  findings.push({
+    id: 'A18',
+    check: '层级与主色',
+    passed: accentPct <= 12 && hasHero,
+    detail: !hasHero
+      ? '整页没有 28px 以上的标题，视觉主角缺失'
+      : accentPct > 12
+        ? `非中性色块占屏 ${accentPct}%，主色收敛到 5% 以内`
+        : `主色占屏 ${accentPct}%，标题层级成立`,
+  });
+
+  const stickyCover = desk.fixeds.filter((f) => f.pos === 'fixed' && f.h > 120);
+  if (stickyCover.length) {
+    findings.push({
+      id: 'A19',
+      check: '固定层不压内容',
+      passed: false,
+      detail: `固定层高 ${stickyCover[0].h}px，会压住正文；要么降到 72px 内，要么改成静态放在表单末尾`,
+    });
+  } else {
+    findings.push({ id: 'A19', check: '固定层不压内容', passed: true, detail: '固定层高度正常，内容有让位' });
+  }
+
+  return findings;
+}
+
 export async function inspectAsync(html, spec, options = {}) {
   const report = inspect(html, spec, options.devices);
   if (options.contrast !== false) {
     const extra = await auditContrast(html);
     if (extra) {
       report.findings.push(extra);
+      report.passed = report.findings.every((f) => f.passed);
+    }
+  }
+  if (options.layout !== false) {
+    const layout = await auditLayout(html);
+    if (layout.length) {
+      report.findings.push(...layout);
       report.passed = report.findings.every((f) => f.passed);
     }
   }
@@ -846,8 +1038,8 @@ export async function advance(p, deps) {
       case 'build': {
         deps.log('BUILDER', `开始第 ${p.round} 轮产出`);
         startAgent(p, 'builder', p.reworkOrder ? 20 : 8);
-        const shellSystem = `${builderSystem(p.tag, p.devices)}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 6KB 以内。骨架阶段必须已经在 4 个元素上写好 data-acceptance="A1"…"A4"（各自独立，不能漏）。`;
-        const shellUser = (compact) => `${builderUser(p, { previous: p.artifact?.html })}\n\n本次只输出骨架：head + CSS + body 结构，<script id="fc-app"></script> 留空。不要输出 JS、解释或代码围栏。${compact ? '\n压缩版：CSS 控制在 55–70 行，整份不超过 4.5KB；先保证完整闭合，再删装饰。' : '\nCSS 控制在 70–90 行，整份不超过 6KB；先保证完整闭合，再接视觉装饰。'}`;
+        const shellSystem = `${builderSystem(p.tag, p.devices)}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 10KB 以内。骨架阶段必须已经在 4 个元素上写好 data-acceptance="A1"…"A4"（各自独立，不能漏）。`;
+        const shellUser = (compact) => `${builderUser(p, { previous: p.artifact?.html })}\n\n本次只输出骨架：head + CSS + body 结构，<script id="fc-app"></script> 留空。不要输出 JS、解释或代码围栏。${compact ? '\n压缩版：CSS 控制在 90–110 行，整份不超过 7KB；先保证完整闭合，再删装饰。' : '\nCSS 控制在 120–160 行，整份不超过 10KB；先保证完整闭合，再接视觉装饰。'}`;
         let res;
         try {
           res = await callModel(p, deps, {
@@ -855,7 +1047,7 @@ export async function advance(p, deps) {
             system: shellSystem,
             user: shellUser(false),
             temperature: 0.7,
-            maxTokens: 5000,
+            maxTokens: 7000,
           });
         } catch (e) {
           // DeepSeek 在长输出上偶发空响应/截断：缩小骨架再试一次，不直接停任务。
@@ -867,7 +1059,7 @@ export async function advance(p, deps) {
                 system: shellSystem,
                 user: shellUser(true),
                 temperature: 0.6,
-                maxTokens: 4600,
+                maxTokens: 6500,
               });
             } catch (e2) {
               pause(p, e2, deps);
@@ -895,7 +1087,7 @@ export async function advance(p, deps) {
             system: scriptSystem(),
             user: scriptUser(p, html),
             temperature: 0.5,
-            maxTokens: 2200,
+            maxTokens: 3000,
           });
         } catch (e) {
           pause(p, e, deps);
