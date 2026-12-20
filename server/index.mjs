@@ -18,7 +18,7 @@ const RATE_LIMIT_MAX = 30;
 const AUTH_RATE_LIMIT_MAX = 12;
 const ROLES = new Set(['ORCHESTRATOR', 'PRODUCT', 'BUILDER', 'REVIEWER', 'PLEASER']);
 const REQUEST_FIELDS = new Set([
-  'role', 'system', 'user', 'json', 'temperature', 'maxTokens', 'builderFamily', 'provider', 'providerKey',
+  'role', 'system', 'user', 'json', 'temperature', 'maxTokens', 'builderFamily', 'provider', 'providerKey', 'tag', 'craft',
 ]);
 const ALLOWED_ORIGINS = new Set([
   'https://forgecrew-studio.onrender.com',
@@ -184,6 +184,12 @@ function validateCompletionRequest(body) {
     && (typeof body.builderFamily !== 'string' || body.builderFamily.length > 128)
   ) {
     throw new ApiError(400, 'HTTP', 'builderFamily 必须是不超过 128 字符的字符串');
+  }
+  if (body.craft !== undefined && typeof body.craft !== 'boolean') {
+    throw new ApiError(400, 'HTTP', 'craft 必须是布尔值');
+  }
+  if (body.tag !== undefined && (typeof body.tag !== 'string' || body.tag.length > 16)) {
+    throw new ApiError(400, 'HTTP', 'tag 必须是 16 字符以内的字符串');
   }
   if (body.provider !== undefined && !['deepseek', 'groq', 'dashscope', 'siliconflow', 'modelscope', 'openrouter'].includes(body.provider)) {
     throw new ApiError(400, 'HTTP', 'provider 无效');
@@ -391,7 +397,7 @@ async function handleRequest(req, res) {
       models: modelsStatus(),
       primary: primaryModel().id,
       keyed: KEYED_CONFIGURED,
-      design: { platform: 'iOS 26 / iPadOS 26 (no liquid glass)', principles: CORPUS_SOURCES[0].doc, rules: CORPUS_SOURCES[0].rules },
+      design: { platform: 'iOS 26 / iPadOS 26 (no liquid glass)', principles: CORPUS_SOURCES[0].doc, rules: CORPUS_SOURCES[0].rules, exemplars: CORPUS_SOURCES[0].exemplars, sampling: 'best-of-2 shell' },
     });
     return;
   }
@@ -405,7 +411,7 @@ async function handleRequest(req, res) {
     const input = validateCompletionRequest(await readJson(req));
     // 平台设计语言是常量：作为第一段 system 前缀注入，字节级稳定，命中 DeepSeek 前缀缓存。
     // 前端因此不必每轮重复拼装整份规范。
-    const brief = [briefFor(input.role), craftBriefFor(input.role)].filter(Boolean).join('\n\n');
+    const brief = [briefFor(input.role), (input.craft === false ? '' : craftBriefFor(input.role, input.tag))].filter(Boolean).join('\n\n');
     if (brief) input.system = `${brief}\n\n${input.system}`;
     try {
       const result = await completeModel(input);

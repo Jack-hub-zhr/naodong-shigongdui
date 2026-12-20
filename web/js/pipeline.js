@@ -158,6 +158,23 @@ ${String(html).slice(0, 7600)}
 请输出实现全部交互的 <script>，必须让页面真正可玩/可用。`;
 }
 
+// 返修时把上一轮的 A1–A4 落点位置摘出来：previous 只截前 4200 字，
+// 落点常在 body 中后段，模型看不到就会把标记丢掉（真实发生过的 A3 连续两轮未过）。
+function acceptanceMap(html) {
+  const src = String(html || '');
+  const re = /<([a-z0-9-]+)([^>]*?)data-acceptance\s*=\s*["']?(A\d)["']?([^>]*)>/gi;
+  const out = [];
+  let m;
+  while ((m = re.exec(src)) && out.length < 8) {
+    const attrs = `${m[2]} ${m[4]}`.replace(/\s+/g, ' ').trim();
+    const cls = (attrs.match(/class=["']([^"']+)["']/) || [])[1] || '';
+    const id = (attrs.match(/id=["']([^"']+)["']/) || [])[1] || '';
+    const txt = (src.slice(re.lastIndex, re.lastIndex + 80).match(/>([^<]{0,36})/) || [])[1] || '';
+    out.push(`${m[3]} → <${m[1].toLowerCase()}${cls ? ` class="${cls}"` : ''}${id ? ` id="${id}"` : ''}> ${txt.trim()}`);
+  }
+  return out;
+}
+
 function ensureClosed(html) {
   let h = String(html || '').trim();
   if (!h || !/<body/i.test(h)) return h;
@@ -243,6 +260,7 @@ ${deviceBriefFor(p.devices)}
 ${(p.extraRequirements || []).length ? `\n用户在团队聊天里追加的要求（必须一起满足，不能牺牲已有功能）：\n${p.extraRequirements.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n` : ''}
 ${p.reworkOrder ? `\n修正要求（必须修掉，同时保留已达功能）：\n${p.reworkOrder}\n` : ''}
 ${extra.previous ? `\n上一轮产物（可参考，不要照抄）：\n${String(extra.previous).slice(0, 4200)}\n` : ''}
+${extra.previous ? `\n上一轮 A1–A4 落点（这一轮重写结构时必须逐个搬回去，不能丢）：\n${acceptanceMap(extra.previous).join('\n') || '（上一轮已丢失，请在 4 个独立元素上重新补齐 A1–A4）'}\n` : ''}
 请直接输出完整 HTML（含 <script id="fc-app"> 交互脚本）。`;
 }
 
@@ -442,7 +460,7 @@ export function inspect(html, spec, devices) {
     if (!re.test(src)) missing.push(`A${i}`);
   }
   push('A3', '完成标准落点', missing.length === 0,
-    missing.length === 0 ? `${total} 条完成标准都有对应的页面元素` : `有 ${missing.length} 条完成标准没有落到页面上`);
+    missing.length === 0 ? `${total} 条完成标准都有对应的页面元素` : `缺 ${missing.join('/')} 落点：在 4 个独立元素上各写一个 data-acceptance（缺一个就驳回）`);
 
   const buttons = (src.match(/<button\b/gi) || []).length;
   const hasListener = /addeventlistener/i.test(src) || /\son[a-z]+\s*=\s*["']/i.test(src);
@@ -531,6 +549,79 @@ export function inspect(html, spec, devices) {
 
 // 设计一致性：把"设计感"里少数可量化的部分变成断言，让模型自己收敛。
 // 阈值刻意放宽，只抓真正跑偏的情况（颜色/字号/圆角失控、没有版心、渐变滥用）。
+// 骨架打分：不判对错，只判"这一版更像成品"，用于 best-of-2 择优。
+// 只看骨架阶段就存在的东西（结构、层次、CSS 体量、配色纪律），因此不需要交互脚本。
+export function scoreShell(rawHtml) {
+  const html = String(rawHtml || '');
+  const css = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/i) || [''])[0];
+  const body = (html.split(/<body[^>]*>/i)[1] || '').replace(/<script[\s\S]*?<\/script>/gi, '');
+  const notes = [];
+  let score = 0;
+
+  // 1) 有料程度（0–26）：CSS 行数与体积都是有下限的"设计预算"
+  const cssLines = css.split('\n').filter((l) => /[:{]/.test(l)).length;
+  score += Math.min(18, Math.round((cssLines / 160) * 18));
+  const kb = html.length / 1024;
+  score += kb >= 12 && kb <= 26 ? 8 : kb > 26 ? 2 : Math.round((kb / 12) * 6);
+
+  // 2) 主张区四件套（0–20）：没有这四件，首屏一定空
+  const hasH1 = /<h1[\s>]/i.test(body);
+  const hasLead = /class=["'][^"']*lead/i.test(body) || (/<h1[\s\S]{0,500}?<\/h1>[\s\S]{0,200}?<p[\s>]/i.test(body));
+  const hasKicker = /class=["'][^"']*(kicker|eyebrow)/i.test(body);
+  const hasCta = /<button[^>]*type=["']button/i.test(body);
+  score += (hasH1 ? 6 : 0) + (hasLead ? 5 : 0) + (hasKicker ? 4 : 0) + (hasCta ? 5 : 0);
+  if (!hasH1) notes.push('无 h1');
+  if (!hasCta) notes.push('无按钮');
+
+  // 3) 数据卡 / 大数字（0–10）：首屏另一半要有内容
+  const hasDataCard = /class=["'][^"']*(board|kpi|stat|data|metric)/i.test(body) || /font-size\s*:\s*(3[0-9]|4[0-9]|5[0-9])px/i.test(css);
+  if (hasDataCard) score += 10; else notes.push('无数据卡');
+
+  // 4) 区块数量（0–10）：只有一个大块就是骨架页
+  const sections = (body.match(/<(section|article|aside)[\s>]/gi) || []).length;
+  score += Math.min(10, sections * 2);
+
+  // 5) 双栏均衡（0–10）：一列 560 一列 380 这种失衡直接扣
+  const grids = (css.match(/grid-template-columns\s*:\s*([^;}]+)/gi) || []).map((m) => m.split(':')[1]);
+  let ratioPenalty = 0;
+  grids.forEach((g) => {
+    const fr = g.match(/(\d*\.?\d+)fr/g);
+    if (fr && fr.length === 2) {
+      const v = fr.map((x) => Math.max(0.01, parseFloat(x)));
+      const ratio = Math.max(v[0], v[1]) / Math.min(v[0], v[1]);
+      if (ratio > 1.45) ratioPenalty += 6;
+    }
+    const px = g.match(/(\d+)px/g);
+    if (px && px.length === 2) {
+      const v = px.map((x) => Math.max(1, parseFloat(x)));
+      if (Math.max(v[0], v[1]) / Math.min(v[0], v[1]) > 1.45) ratioPenalty += 6;
+    }
+  });
+  score += Math.max(0, 10 - ratioPenalty);
+  if (ratioPenalty) notes.push('双栏失衡');
+
+  // 6) 配色纪律（扣分项）：主色引用 3–8 次是常态，堆色和渐变都是 AI 味
+  const accentUse = (css.match(/var\(--accent\)/g) || []).length;
+  if (accentUse >= 3 && accentUse <= 10) score += 8; else if (accentUse > 10) { score -= 4; notes.push(`主色 ${accentUse} 处`); }
+  const hexes = [...new Set((css.match(/#[0-9a-fA-F]{3,8}/g) || []))];
+  if (hexes.length > 20) { score -= 8; notes.push(`${hexes.length} 个色值`); }
+  const gradients = (css.match(/gradient\(/g) || []).length;
+  if (gradients > 2) { score -= 6; notes.push(`${gradients} 处渐变`); }
+  const shadows = (css.match(/box-shadow\s*:/g) || []).length;
+  if (shadows > 5) { score -= 5; notes.push(`${shadows} 处阴影`); }
+
+  // 7) 交互与可点（0–6）
+  if (/@media/i.test(css)) score += 3; else notes.push('无断点');
+  if (/(min-height|height)\s*:\s*(4[4-9]|5[0-9])px/i.test(css)) score += 3;
+
+  // 8) 红线扣分：emoji 当图标、外链资源、占位文本
+  if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(body)) { score -= 10; notes.push('emoji 图标'); }
+  if (/<(img|link)[^>]+https?:/i.test(html)) { score -= 10; notes.push('外链资源'); }
+  if (/lorem ipsum|TODO|占位/i.test(body)) { score -= 10; notes.push('占位文本'); }
+
+  return { score: Math.max(0, Math.min(100, Math.round(score))), cssLines, kb: Number(kb.toFixed(1)), notes };
+}
+
 function designAudit(html, spec) {
   const css = (String(html).match(/<style[^>]*>([\s\S]*?)<\/style>/gi) || []).join('\n');
   const issues = [];
@@ -736,6 +827,7 @@ async function auditLayout(html) {
       accentArea: 0,
       heroCount: 0,
       fixeds: [],
+      uneven: '',
     };
     const all = doc.body ? doc.body.querySelectorAll('*') : [];
     all.forEach((el) => {
@@ -752,7 +844,11 @@ async function auditLayout(html) {
         if (fs && fs < 12.5) out.smallFonts += 1;
         if (fs >= 28) out.heroCount += 1;
       }
-      if (/^(BUTTON|A|SELECT|INPUT|TEXTAREA)$/i.test(tag) || el.getAttribute('role') === 'button') {
+      // iOS 开关本体就是 51×31：宽高比明显横向且名字带 switch/toggle 的，按开关处理，不判"过小"。
+      const ident = `${el.className || ''} ${el.id || ''}`.toString();
+      const isSwitch = rect.height >= 26 && rect.width / Math.max(rect.height, 1) > 1.5
+        && /switch|toggle|track|slider/i.test(ident);
+      if (!isSwitch && (/^(BUTTON|A|SELECT|INPUT|TEXTAREA)$/i.test(tag) || el.getAttribute('role') === 'button')) {
         if (rect.height < 36 || rect.width < 28) out.tapSmall.push(tag.toLowerCase() + '(' + Math.round(rect.width) + '×' + Math.round(rect.height) + ')');
       }
       if (st.position === 'fixed' || st.position === 'sticky') {
@@ -764,6 +860,21 @@ async function auditLayout(html) {
       }
       const bg = st.backgroundColor;
       if (bg && !isGray(bg)) out.accentArea += (rect.width * rect.height) / (vw * 900);
+      // 双栏但一栏几乎是空的：结构上写着两栏，视觉上等于单栏 + 一片空白
+      const kids = el.children ? [...el.children].filter((k) => {
+        const r = k.getBoundingClientRect();
+        return r.width > width * 0.18 && r.height > 40;
+      }) : [];
+      const rowish = st.display === 'grid' || (st.display === 'flex' && st.flexDirection === 'row');
+      if (kids.length === 2 && rowish) {
+        const h1 = kids[0].getBoundingClientRect().height;
+        const h2 = kids[1].getBoundingClientRect().height;
+        const big = Math.max(h1, h2);
+        const small = Math.max(1, Math.min(h1, h2));
+        if (big > 360 && big / small > 2.5 && !out.uneven) {
+          out.uneven = `${Math.round(small)}px / ${Math.round(big)}px`;
+        }
+      }
       const gtc = st.display === 'grid' ? st.gridTemplateColumns : '';
       if (gtc && gtc.split(' ').length === 2 && !out.colRatio) {
         const tracks = gtc.split(' ').map(parseFloat).filter(Boolean);
@@ -794,12 +905,14 @@ async function auditLayout(html) {
   findings.push({
     id: 'A16',
     check: '版式密度',
-    passed: emptyOk && !desk.colRatio,
+    passed: emptyOk && !desk.colRatio && !desk.uneven,
     detail: !emptyOk
       ? `页面底部空白占 ${ratioOf(desk)}%（${Math.round(desk.whitespace)}px 空着），内容要撑满或补一块真实次级内容`
       : desk.colRatio
         ? `两列宽度 ${desk.colDetail}px，差 ${desk.colRatio.toFixed(1)} 倍，收到 1.4 倍以内`
-        : `底部空白 ${ratioOf(desk)}%，双栏宽度均衡`,
+        : desk.uneven
+          ? `双栏内容高度 ${desk.uneven}，一栏几乎是空的：要么把两栏内容配平，要么改成单栏`
+          : `底部空白 ${ratioOf(desk)}%，双栏宽度均衡`,
   });
 
   const mobileTap = mobile.tapSmall.length;
@@ -1040,27 +1153,25 @@ export async function advance(p, deps) {
         startAgent(p, 'builder', p.reworkOrder ? 20 : 8);
         const shellSystem = `${builderSystem(p.tag, p.devices)}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 10KB 以内。骨架阶段必须已经在 4 个元素上写好 data-acceptance="A1"…"A4"（各自独立，不能漏）。`;
         const shellUser = (compact) => `${builderUser(p, { previous: p.artifact?.html })}\n\n本次只输出骨架：head + CSS + body 结构，<script id="fc-app"></script> 留空。不要输出 JS、解释或代码围栏。${compact ? '\n压缩版：CSS 控制在 90–110 行，整份不超过 7KB；先保证完整闭合，再删装饰。' : '\nCSS 控制在 120–160 行，整份不超过 10KB；先保证完整闭合，再接视觉装饰。'}`;
-        let res;
-        try {
-          res = await callModel(p, deps, {
-            role: 'BUILDER',
-            system: shellSystem,
-            user: shellUser(false),
-            temperature: 0.7,
-            maxTokens: 7000,
-          });
-        } catch (e) {
+        const shellArgs = (temperature, compact) => ({
+          role: 'BUILDER',
+          tag: p.tag,
+          system: shellSystem,
+          user: shellUser(compact),
+          temperature,
+          maxTokens: compact ? 6500 : 7000,
+        });
+        // best-of-2：同一轮骨架并行采两版（温度 0.7 / 0.95），按 scoreShell 择优。
+        // 审美差异主要落在结构与节奏，也就是骨架；交互脚本只对胜出版跑一遍，成本可控。
+        const settled = await Promise.allSettled([callModel(p, deps, shellArgs(0.7, false)), callModel(p, deps, shellArgs(0.95, false))]);
+        let oks = settled.filter((r) => r.status === 'fulfilled');
+        if (!oks.length) {
+          const e = settled.find((r) => r.status === 'rejected')?.reason;
           // DeepSeek 在长输出上偶发空响应/截断：缩小骨架再试一次，不直接停任务。
-          if (e.kind && e.kind !== 'QUOTA') {
+          if (e?.kind && e.kind !== 'QUOTA') {
             try {
               await new Promise((r) => setTimeout(r, 1200));
-              res = await callModel(p, deps, {
-                role: 'BUILDER',
-                system: shellSystem,
-                user: shellUser(true),
-                temperature: 0.6,
-                maxTokens: 6500,
-              });
+              oks = [{ status: 'fulfilled', value: await callModel(p, deps, shellArgs(0.6, true)) }];
             } catch (e2) {
               pause(p, e2, deps);
               return 'paused';
@@ -1070,14 +1181,29 @@ export async function advance(p, deps) {
             return 'paused';
           }
         }
-        let html = ensureClosed(stripCode(res.text));
-        if (!html || !/<body/i.test(html)) {
+        const cands = oks
+          .map((r) => {
+            const raw = ensureClosed(stripCode(r.value.text));
+            return { raw, judged: scoreShell(raw), res: r.value };
+          })
+          .filter((c) => c.raw && /<body/i.test(c.raw))
+          .sort((a, b) => b.judged.score - a.judged.score);
+        if (!cands.length) {
           p.reworkOrder = '上一步没有产出完整 HTML，请重新输出完整结构与样式';
           deps.log('BUILDER', '结构与样式未闭合，退回重做', 'fail');
           p.round += 1;
           p.updatedAt = Date.now();
           deps.save();
           continue;
+        }
+        const pick = cands[0];
+        const res = pick.res;
+        let html = pick.raw;
+        p.shellPick = { round: p.round, score: pick.judged.score, alt: cands[1] ? cands[1].judged.score : null, cssLines: pick.judged.cssLines };
+        p.updatedAt = Date.now();
+        deps.save();
+        if (cands.length > 1) {
+          deps.log('BUILDER', `两版骨架并行生成，采用 ${pick.judged.score} 分（另一版 ${cands[1].judged.score} 分）· CSS ${pick.judged.cssLines} 行`);
         }
         // 骨架与交互分开生成：每次输出都落在 DeepSeek 的稳定预算内。
         let jsRes;
@@ -1088,6 +1214,7 @@ export async function advance(p, deps) {
             user: scriptUser(p, html),
             temperature: 0.5,
             maxTokens: 3000,
+            craft: false,
           });
         } catch (e) {
           pause(p, e, deps);
@@ -1187,8 +1314,9 @@ export async function advance(p, deps) {
           return 'await';
         }
         p.round += 1;
-        p.reworkOrder = report.findings.filter((f) => !f.passed)
-          .map((f) => `${f.id} ${f.check}：${f.detail}`).join('；');
+        p.reworkOrder = '【只修以下问题，禁止重构版式】保留上一版的区块顺序、栏数与主色，改动只落在被驳回的位置；不要新增侧栏、不要改变首屏结构。\n'
+          + report.findings.filter((f) => !f.passed)
+            .map((f) => `${f.id} ${f.check}：${f.detail}`).join('；');
         p.phase = 'build';
         p.status = 'REWORKING';
         p.stage = stageOf('REWORKING');

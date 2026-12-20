@@ -45,6 +45,8 @@ async function completeViaServer(req) {
           json: Boolean(req.json),
           temperature: req.temperature ?? (req.role === 'BUILDER' ? 0.7 : 0.4),
           maxTokens,
+          ...(req.tag ? { tag: req.tag } : {}),
+          ...(req.craft === false ? { craft: false } : {}),
           ...(keyConfig.key ? { provider: keyConfig.provider, providerKey: keyConfig.key } : {}),
         }),
         signal,
