@@ -1283,7 +1283,7 @@ html[data-glass="on"][data-theme="light"] body::before {
 .agent-avatar,
 .flow-avatars .avatar-face,
 .mini-avatar,
-.chat-avatar { border: 0 !important; background: transparent !important; color: inherit; border-radius: 50%; overflow: hidden; }
+.chat-avatar { border: 0 !important; background: transparent !important; color: inherit; border-radius: 50%; overflow: visible; }
 .agent-avatar { padding: 0; }
 .chat-avatar { width: 26px; height: 26px; }
 .mini-avatar { width: 22px; height: 22px; display: inline-grid; place-items: center; }
