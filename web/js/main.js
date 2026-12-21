@@ -5,6 +5,7 @@ import {
   DEVICES, ALL_DEVICES, resolveStyle, styleLabel,
 } from './config.js';
 import { styleThumb, TAG_ICONS } from './thumbs.js';
+import { avatarHtml } from './avatars.js';
 import {
   state, KEYS, STAGES, STATUS, loadTheme, loadState, saveNow, scheduleSave,
   setRoute, setThemeUser, setGlass, newProject, touch, addLog, deriveAgents, workingCount,
@@ -386,7 +387,7 @@ function agentCard(a, opts = {}) {
   return `<button class="agent-card ${opts.mini ? 'mini' : ''} ${opts.focus && !muted ? 'focus' : ''} ${busy ? 'is-working' : ''} ${muted ? 'is-muted' : ''}" data-agent="${a.key}" type="button"
       aria-expanded="${expanded}" ${!muted && a.state === 'blocked' ? 'data-breath="1"' : ''}>
     <div class="top">
-      <div class="agent-avatar ${avatarClass}">${ROLE_ICONS[a.key] || a.letter}</div>
+      <div class="agent-avatar ${avatarClass}">${avatarHtml(a.key)}</div>
       <div class="agent-id"><b>${a.name}<em>${a.role}</em></b></div>
       <div class="state">${statePill}</div>
     </div>
@@ -530,6 +531,19 @@ const IS_MAC = (() => {
 const MOD = IS_MAC ? '\u2318' : 'Ctrl';
 const HAS_KEYBOARD = (() => { try { return !window.matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return true; } })();
 
+function greetingLine() {
+  const en = state.lang === 'en';
+  const u = state.user;
+  const raw = (u && (u.name || (u.email || '').split('@')[0])) || '';
+  const name = (raw || (en ? 'Commander' : '指挥官')).trim().slice(0, 18);
+  const h = new Date().getHours();
+  const zh = h < 5 ? '凌晨' : h < 9 ? '早上' : h < 12 ? '上午' : h < 14 ? '中午' : h < 18 ? '下午' : h < 23 ? '晚上' : '深夜';
+  const enP = h < 12 ? 'good morning' : h < 18 ? 'good afternoon' : 'good evening';
+  return en
+    ? `Hey ${name}, ${enP}! We're standing by for your command.`
+    : `Hey ${name}，${zh}好！我们随时等待您的指挥！`;
+}
+
 function ideaHtml() {
   const en = getLang() === 'en';
   const p = state.project;
@@ -549,7 +563,7 @@ function ideaHtml() {
       <span class="ds-note">${en ? 'by Big Fat Fish' : '由大肥鱼为您服务'}</span>
     </a>
   </div>
-  <h1 class="page-title idea-title">说一句，<br class="mob-only">五个人把它做出来。</h1>
+  <h1 class="page-title idea-title">${greetingLine()}</h1>
   <p class="page-lead">${COPY.lead.idea}</p>
 
   <div class="promise-row"><span class="dot ok"></span><span>${en ? '2–5 min' : '预计 2–5 分钟'}</span><span>·</span><span>${en ? 'max 3 rounds' : '最多 3 轮'}</span><span>·</span><span>${en ? 'asks at most 3 times' : '关键处最多问 3 次'}</span></div>
@@ -584,11 +598,11 @@ function ideaHtml() {
         </div>
         <div class="composer-foot">
           <div class="composer-hint">${ICONS.info}<span>${HAS_KEYBOARD && window.innerWidth >= 820 ? `${MOD}${IS_MAC ? '' : ' '}↵ ${tr('交给团队 · 可暂停', 'to hand over · pausable')}` : tr('写好后点「开始制作」· 随时可暂停', 'tap “Start” when ready · pausable')}</span></div>
-          <button class="btn primary" id="dispatch" type="button">${COPY.dispatch} <span class="arrow">→</span></button>
+          <button class="btn primary" id="dispatch" type="button">${state.user ? COPY.dispatch : tr('登录并开工', 'Sign in to start')} <span class="arrow">→</span></button>
         </div>
       </div>
       <div class="flow-strip idea-flow">
-        <div class="flow-avatars">${agents.map((a) => `<span>${ROLE_ICONS[a.key] || a.letter}</span>`).join('')}</div>
+        <div class="flow-avatars">${agents.map((a) => avatarHtml(a.key)).join('')}</div>
         <div class="txt">统筹者拆解 · 策划者定标准 · 编程者制作 · 检查者检查 · 打磨者打磨。服务${online ? '在线' : '连接中'}。</div>
       </div>
     </div>
@@ -656,7 +670,7 @@ function statusTableHtml(p) {
       <thead><tr><th role="columnheader">成员</th><th>现在在做什么</th><th>产出去向</th><th>本次用时</th><th>状态</th></tr></thead>
       <tbody>
         ${agents.map((a) => `<tr>
-          <td class="who"><span class="mini-avatar">${ROLE_ICONS[a.key] || a.letter}</span><span>${a.name}<span class="sub">${a.role}</span></span></td>
+          <td class="who"><span class="mini-avatar">${avatarHtml(a.key)}</span><span>${a.name}<span class="sub">${a.role}</span></span></td>
           <td>${esc(a.action)}</td>
           <td>${esc(a.handoff || '—')}</td>
           <td class="mono">${fmtElapsed(a.elapsedMs)}</td>
@@ -860,14 +874,14 @@ function chatMessageHtml(m) {
     ? '<button class="btn small chat-rebuild" type="button" data-chat-rebuild>按新要求再做一版</button>'
     : '';
   return `<div class="chat-msg ${me ? 'me' : ''}">
-    <span class="chat-avatar">${ROLE_ICONS[role.key] || esc(role.letter)}</span>
+    <span class="chat-avatar">${avatarHtml(role.key)}</span>
     <div class="chat-bubble"><b>${esc(role.name)}</b><p>${esc(m.text)}</p>${tag}${rebuild}</div>
   </div>`;
 }
 
 function chatTypingHtml() {
   return `<div class="chat-msg chat-typing">
-    <span class="chat-avatar">统</span>
+    <span class="chat-avatar">${avatarHtml('orch')}</span>
     <div class="chat-bubble"><b>统筹者</b><p>正在看项目进度并回复<span class="typing-dots"><i></i><i></i><i></i></span></p></div>
   </div>`;
 }
@@ -1914,6 +1928,11 @@ function dispatchIdea() {
   };
   if (!text) { showError('先写一句想法：团队需要一个具体目标。'); return; }
   if (text.length < 6) { showError('太短了，补一句要做什么或给谁用。'); return; }
+  if (!state.user) {
+    showError('开工前先登录：项目、成品和历史都会跟着账号走。');
+    openAuth('login');
+    return;
+  }
   if (state.project && ['BUILDING', 'REVIEWING', 'REWORKING', 'PAUSED'].includes(state.project.status)) {
     showError('团队正在作业，一次只接一个想法。等当前项目交付后再进场。');
     return;
@@ -2445,11 +2464,11 @@ function authModalHtml() {
   <div class="scrim auth-scrim" data-auth-close></div>
   <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <button class="icon-btn auth-close" data-auth-close type="button" aria-label="关闭">${ICONS.close}</button>
-    <div class="eyebrow">ACCOUNT · 可选</div>
+    <div class="eyebrow">ACCOUNT · 开工前需要</div>
     <h2 id="auth-title">${register ? '创建同步账号' : '登录以同步项目'}</h2>
     <p class="auth-lead">${register
-      ? '创建账号后，项目会跟着用户名同步到其他设备；不需要邮箱。'
-      : '输入用户名和密码即可继续，项目会同步到其他设备。'}</p>
+      ? '创建账号后就能开工：项目、成品和历史会跟着账号走，不需要邮箱。'
+      : '登录后才能开工：项目、成品和历史都会跟着账号走。'}</p>
     <div class="auth-tabs segmented" role="tablist">
       <button type="button" data-auth-tab="login" aria-selected="${!register}">登录</button>
       <button type="button" data-auth-tab="register" aria-selected="${register}">注册</button>
@@ -2469,7 +2488,7 @@ function authModalHtml() {
       <span>${register ? '已经有账号？' : '还没有账号？'}</span>
       <button class="link-btn" data-auth-tab="${register ? 'login' : 'register'}" type="button">${register ? '去登录' : '免费注册'}</button>
       <span class="spacer"></span>
-      <button class="link-btn auth-skip" data-auth-close type="button">先用本机模式</button>
+      <button class="link-btn auth-skip" data-auth-close type="button">稍后再说</button>
     </div>
     <p class="auth-note">密码只保存加密后的指纹，服务端不会读到明文。</p>
   </section>`;

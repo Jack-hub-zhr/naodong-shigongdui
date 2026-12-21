@@ -1276,3 +1276,31 @@ html[data-glass="on"][data-theme="light"] body::before {
 
 /* 材质行：与主题分段之间留出呼吸，并补一条细分隔 */
 .panel > .setting-row { border-top: 1px solid var(--hair); margin-top: 6px; }
+
+/* ================= 16. 角色形象：玻璃球 + 安全帽 ================= */
+.avatar-face { display: block; width: 100%; height: 100%; line-height: 0; }
+.avatar-face svg { display: block; width: 100%; height: 100%; }
+.agent-avatar,
+.flow-avatars .avatar-face,
+.mini-avatar,
+.chat-avatar { border: 0 !important; background: transparent !important; color: inherit; border-radius: 50%; overflow: hidden; }
+.agent-avatar { padding: 0; }
+.chat-avatar { width: 26px; height: 26px; }
+.mini-avatar { width: 22px; height: 22px; display: inline-grid; place-items: center; }
+.flow-avatars span, .flow-avatars .avatar-face { width: 24px; height: 24px; }
+/* 员工在作业时的呼吸描边，用头盔色描一圈 */
+.agent-avatar.hot { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+.agent-avatar.ok { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 45%, transparent); }
+.agent-avatar.wait { box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 40%, transparent); }
+.crew .agent-card.is-muted .agent-avatar { box-shadow: none; opacity: .9; }
+/* 首页问候标题可自然换行，长名字不至于挤压 */
+.idea-page .idea-title { text-wrap: balance; overflow-wrap: anywhere; }
+
+/* 黑色球体在深色底上需要一圈轮廓才立得住 */
+[data-theme="dark"] .agent-avatar,
+[data-theme="dark"] .chat-avatar,
+[data-theme="dark"] .mini-avatar,
+[data-theme="dark"] .flow-avatars .avatar-face {
+  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 70%) !important;
+}
+.crew .agent-card .agent-avatar { width: 30px; height: 30px; }
