@@ -267,7 +267,7 @@ function railHistoryHtml() {
   if (!projects.length) {
     return `<div class="rail-recent">
       <div class="head"><b>项目历史</b><span>0</span></div>
-      <div class="rail-recent-empty">还没有项目。写一句想法，团队会把它做出来。</div>
+      <div class="rail-recent-empty">还没有项目。</div>
     </div>`;
   }
   const list = projects.map((item) => {
@@ -326,7 +326,7 @@ function renderTopbar() {
   const railOpen = appEl.classList.contains('rail-open');
   const crewOpen = appEl.classList.contains('crew-open');
   topbarEl.innerHTML = `
-    <button class="layout-toggle" id="toggle-rail" type="button" aria-pressed="${railOpen}" aria-label="${railOpen ? '收起导航' : '展开导航'}">
+    <button class="layout-toggle compact" id="toggle-rail" type="button" aria-pressed="${railOpen}" aria-label="${railOpen ? '收起导航' : '展开导航'}" title="${railOpen ? '收起导航' : '展开导航'}">
       ${ICONS.panelLeft}<span>导航</span>
     </button>
     <div class="crumbs">${crumbsHtml()}</div>
@@ -339,11 +339,13 @@ function renderTopbar() {
         ${ICONS.sliders}<span class="label">团队</span>
         ${workingCount(agents) ? `<span class="badge">${workingCount(agents)}</span>` : ''}
       </button>
+      <span class="tb-sep" aria-hidden="true"></span>
       <button class="icon-btn guide-btn" id="open-guide" type="button" aria-label="使用说明" title="使用说明">${ICONS.info}</button>
       <button class="icon-btn lang-btn" id="toggle-lang" type="button" aria-label="${getLang() === 'en' ? '切换中文' : 'Switch to English'}">${getLang() === 'en' ? '中' : 'EN'}</button>
       <button class="icon-btn" id="toggle-theme" type="button" aria-label="${themeLabel}" title="${themeLabel}">
         ${themeIcon}
       </button>
+      <span class="tb-sep" aria-hidden="true"></span>
       <button class="account-btn" data-account type="button" aria-label="${state.user ? '账号' : '登录以同步项目'}">
         <span class="avatar">${state.user ? esc((state.user.name || state.user.email || '你').slice(0, 1)) : ICONS.profile}</span>
         <span class="account-name">${state.user ? esc(state.user.name || state.user.username || state.user.email.split('@')[0]) : '同步'}</span>
@@ -460,6 +462,7 @@ function renderPage() {
   else if (state.route === 'review') html = buildHtml();
   else if (state.route === 'history') html = historyHtml();
   else html = profileHtml();
+  pageEl.className = state.route === 'idea' ? 'page idea-page' : 'page';
   pageEl.innerHTML = html;
   if (entering) {
     pageEl.classList.remove('page-enter');
@@ -503,7 +506,6 @@ function renderAll() {
 function recipeList() {
   return RECIPES.map((r, i) => `
     <button class="recipe" data-recipe="${i}" type="button">
-      <span class="no">0${i + 1}</span>
       <span class="recipe-text">${esc(r.text)}</span>
       <span class="recipe-tag">${esc(tagLabel(r.tag))}</span>
     </button>`).join('');
@@ -547,11 +549,10 @@ function ideaHtml() {
       <span class="ds-note">${en ? 'by Big Fat Fish' : '由大肥鱼为您服务'}</span>
     </a>
   </div>
-  <h1 class="page-title idea-title">说一句，<br>五个人把它做出来。</h1>
+  <h1 class="page-title idea-title">说一句，<br class="mob-only">五个人把它做出来。</h1>
   <p class="page-lead">${COPY.lead.idea}</p>
 
   <div class="promise-row"><span class="dot ok"></span><span>${en ? '2–5 min' : '预计 2–5 分钟'}</span><span>·</span><span>${en ? 'max 3 rounds' : '最多 3 轮'}</span><span>·</span><span>${en ? 'asks at most 3 times' : '关键处最多问 3 次'}</span></div>
-  <p class="budget-note">${COPY.budgetNote}</p>
 
   <div class="idea-grid">
     <div class="idea-main">
@@ -582,27 +583,20 @@ function ideaHtml() {
           </div>` : ''}
         </div>
         <div class="composer-foot">
-          <div class="composer-hint">${ICONS.info}<span>${HAS_KEYBOARD ? `${MOD}${IS_MAC ? '' : ' '}↵ ${tr('交给团队 · 可暂停', 'to hand over · pausable')}` : tr('写好后点「开始制作」· 可暂停', 'tap “Start” when ready · pausable')}</span></div>
+          <div class="composer-hint">${ICONS.info}<span>${HAS_KEYBOARD && window.innerWidth >= 820 ? `${MOD}${IS_MAC ? '' : ' '}↵ ${tr('交给团队 · 可暂停', 'to hand over · pausable')}` : tr('写好后点「开始制作」· 随时可暂停', 'tap “Start” when ready · pausable')}</span></div>
           <button class="btn primary" id="dispatch" type="button">${COPY.dispatch} <span class="arrow">→</span></button>
         </div>
       </div>
-      <div class="flow-strip">
+      <div class="flow-strip idea-flow">
         <div class="flow-avatars">${agents.map((a) => `<span>${ROLE_ICONS[a.key] || a.letter}</span>`).join('')}</div>
         <div class="txt">统筹者拆解 · 策划者定标准 · 编程者制作 · 检查者检查 · 打磨者打磨。服务${online ? '在线' : '连接中'}。</div>
       </div>
     </div>
-    <aside>
-      <div class="aside-title">${COPY.recipesTitle}</div>
-      <div class="recipe-list recipes">${recipeList()}</div>
-      <div class="team-mini">
-        <div class="aside-title" style="margin-top:18px">${tr('这五个人怎么接', 'How they hand off')}</div>
-        <div class="team-row"><b>统筹者</b><span>拆成 4 个场景，定 3 轮上限</span></div>
-        <div class="team-row"><b>策划者</b><span>写下什么算完成</span></div>
-        <div class="team-row"><b>编程者</b><span>先跑一遍再交出去</span></div>
-        <div class="team-row"><b>检查者</b><span>只认检查结果，不靠感觉</span></div>
-        <div class="team-row"><b>打磨者</b><span>收字、收色、收动效</span></div>
-      </div>
-    </aside>
+
+    <section class="section idea-recipes" aria-label="${esc(COPY.recipesTitle)}">
+      <div class="section-head"><h2>${COPY.recipesTitle}</h2><span class="meta">${RECIPES.length} 条</span></div>
+      <div class="recipe-grid">${recipeList()}</div>
+    </section>
   </div>
 `;
 }
@@ -1220,7 +1214,7 @@ function historyRowsHtml(limit = 5, filter = 'all') {
   const pool = filter === 'active' ? all.filter((x) => x.status !== 'DELIVERED')
     : filter === 'done' ? all.filter((x) => x.status === 'DELIVERED') : all;
   const items = pool.slice(0, limit);
-  if (!items.length) return `<div class="empty" style="padding:20px;border:0">${filter === 'all' ? '还没有历史项目。写一句想法，团队会把它做出来。' : '这一类暂时没有项目。'}</div>`;
+  if (!items.length) return `<div class="empty" style="padding:20px;border:0">${filter === 'all' ? '还没有项目。做完的项目会按时间排在这里。' : '这一类暂时没有项目。'}</div>`;
   return items.map((item) => `
     <button class="history-row" data-open="${esc(item.id)}" type="button">
       <div class="txt"><b>${esc(item.title)}</b><span>${esc(tagLabel(item.tag))} · ${roundLabel(item)} · ${formatDateTime(item.updatedAt)}</span></div>
@@ -1290,21 +1284,21 @@ function markGuideSeen() {
 function guideHtml() {
   const en = state.lang === 'en';
   const steps = en ? [
-    { no: '01', title: 'One line to start', body: 'Say what and for whom. Pick a tag and style, then start. Projects live in the left rail—or Profile on mobile.', fig: 'home', cap: 'Home: one line, six starters, history in the rail.' },
-    { no: '02', title: 'Four stages, automatic', body: 'Plan → Build → Check → Ship. It stops only when it needs you.', fig: 'project', cap: 'Project: stages, handoffs and versions at a glance.' },
-    { no: '03', title: 'Pick one option', body: 'Two viable paths. Choose one, then the team continues.', fig: 'decision', cap: 'Decision: both work—pick one to continue.' },
-    { no: '04', title: 'Every handoff is logged', body: 'See who gave what to whom, latest first.' },
-    { no: '05', title: 'Chat changes the build', body: 'Message the team; new requirements join the next round.', fig: 'chat', cap: 'Chat: real replies, and new asks join the next round.' },
-    { no: '06', title: 'Open, export, share, redo', body: 'Open or export the result, share it, or run another version. Undo within 10 minutes.' },
-    { no: '07', title: 'Account, theme, history', body: 'Projects follow your account. Theme switches instantly, no toast. History: left rail on desktop, Profile on mobile.', fig: 'profile', cap: 'Profile: account, theme, service and version.' },
+    { no: '1', title: 'One line to start', body: 'Say what and for whom. Optionally pick a tag, a style and the devices. Projects live in the left rail—or Profile on mobile.', fig: 'home', cap: 'Home: one line, a few starters, team on the right.' },
+    { no: '2', title: 'Four stages, automatic', body: 'Plan → Build → Check → Ship. It stops only when it needs you.' },
+    { no: '3', title: 'Pick one option', body: 'The team offers two viable paths. Choose one and it continues.' },
+    { no: '4', title: 'Every handoff is logged', body: 'See who gave what to whom, newest first.' },
+    { no: '5', title: 'Chat changes the build', body: 'Message the team; new requirements join the next round.' },
+    { no: '6', title: 'Take the result with you', body: 'Open, export, share, or run another version. Undo within 10 minutes.' },
+    { no: '7', title: 'Account, appearance, history', body: 'Projects follow your account. Theme switches instantly. History: rail on desktop, Profile on mobile.', fig: 'profile', cap: 'Profile: account, appearance, service and version.' },
   ] : [
-    { no: '01', title: '一句话开工', body: '写清做什么、给谁。选标签和风格，开始制作。历史项目在左栏；手机在“我的”。', fig: 'home', cap: '首页：一句想法，六个起点，历史在左栏。' },
-    { no: '02', title: '四阶段自动走', body: '明确 → 制作 → 检查 → 交付。只在“需要你确认”时停下。', fig: 'project', cap: '项目页：四阶段、交接、版本一屏看清。' },
-    { no: '03', title: '二选一就继续', body: '团队给两条可行方案，选一个就往下走。', fig: 'decision', cap: '确认卡：两个方案都能用，选一个就继续。' },
-    { no: '04', title: '交接有记录', body: '每次交接记录谁给谁、交了什么，最新在上。' },
-    { no: '05', title: '聊天能改需求', body: '对团队说一句，新要求会进入下一轮。', fig: 'chat', cap: '聊天：说一句团队真会回，新要求进下一轮。' },
-    { no: '06', title: '成品可带走', body: '打开、导出、分享、再做一版；10 分钟内可撤回。' },
-    { no: '07', title: '账号、外观、历史', body: '登录后项目跟账号走。外观即切即生效，无弹窗。历史：桌面左栏，手机这里。', fig: 'profile', cap: '我的页：账号、外观、服务与版本。' },
+    { no: '1', title: '一句话开工', body: '写清做什么、给谁用。可补标签、风格与适配端。历史项目在左栏；手机上在“我的”。', fig: 'home', cap: '首页：一句想法，几条现成起点，团队在右侧。' },
+    { no: '2', title: '四阶段自动走', body: '明确 → 制作 → 检查 → 交付。只在“需要你确认”时停下。' },
+    { no: '3', title: '二选一就继续', body: '团队给两条可行方案，选一个就往下走。' },
+    { no: '4', title: '交接有记录', body: '每次交接记录谁给谁、交了什么，最新在上。' },
+    { no: '5', title: '聊天能改需求', body: '对团队说一句，新要求会进入下一轮。' },
+    { no: '6', title: '成品可带走', body: '打开、导出、分享、再做一版；10 分钟内可撤回。' },
+    { no: '7', title: '账号、外观、历史', body: '登录后项目跟账号走。外观即切即生效，无弹窗。历史：桌面左栏，手机这里。', fig: 'profile', cap: '我的页：账号、外观、服务与版本。' },
   ];
   return `<div class="guide-scrim" data-guide-close></div>
   <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
@@ -1322,7 +1316,7 @@ function guideHtml() {
         <div>
           <h3>${st.title}</h3>
           <p>${st.body}</p>
-          ${st.fig ? `<figure><a href="/assets/guide/${st.fig}.webp" target="_blank" rel="noreferrer"><img src="/assets/guide/${st.fig}.webp" alt="${st.cap}" loading="lazy"></a><figcaption>${st.cap}</figcaption></figure>` : ''}
+          ${st.fig ? `<figure><a href="/assets/guide/${st.fig}.webp?v=20261221a" target="_blank" rel="noreferrer"><img src="/assets/guide/${st.fig}.webp?v=20261221a" alt="${st.cap}" loading="lazy"></a><figcaption>${st.cap}</figcaption></figure>` : ''}
         </div>
       </section>`).join('')}
     </div>
@@ -1496,7 +1490,7 @@ function profileHtml() {
           <div><b>${BRAND.name} · ${BRAND.version}</b><span>Agent crew · idea to acceptance</span></div>
           <span class="logo-mini">${LOGO_SVG}</span>
         </div>
-        <div class="about-row"><span>使用说明</span><span class="side"><button class="link-btn" type="button" data-open-guide>打开两分钟说明</button> · ${tr('右上角 ? 也可以', 'or ? top right')}</span></div>
+        <div class="about-row"><span>使用说明</span><span class="side"><button class="link-btn" type="button" data-open-guide>${tr('两分钟看完', 'Two-minute guide')}</button></span></div>
         <div class="about-row"><span>设计语言</span><span class="side"><span class="chip-mini">视觉 v3</span> 亮暗双态 · 石墨 / 纸白 · iOS 26 手感</span></div>
         <div class="about-row"><span>生成服务</span><span class="side">自动选择可用连接 · ${API.base() ? '跨域代理' : '同源代理'}</span></div>
       </div>
