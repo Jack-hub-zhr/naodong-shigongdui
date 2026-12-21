@@ -32,16 +32,17 @@ export function avatarSvg(roleKey = 'orch', cls = '') {
   <circle cx="50" cy="56" r="41.4" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="3"/>
   <circle cx="50" cy="56" r="40" fill="url(#${id}ball)"/>
   <circle cx="50" cy="56" r="40" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.5"/>
-  <g fill="#FFFFFF" transform="translate(0 3)">
-    <rect x="47" y="52" width="7" height="15" rx="3.5" transform="rotate(-34 50.5 59.5)"/>
-    <rect x="59" y="47" width="5.5" height="11" rx="2.75" transform="rotate(-34 61.75 52.5)"/>
-  </g>
-  <g transform="rotate(-32 50 34)">
-    <path d="M12 44c0-19 17-32 38-32s38 13 38 32z" fill="url(#${id}cap)"/>
-    <path d="M22 33c4-10 14-17 27-17 8 0 15 2 20 6-6-1.5-12-2-19-2-12 0-22 5-28 13z" fill="${c.shine}" opacity=".55"/>
-    <rect x="8" y="39" width="84" height="9" rx="4.5" fill="url(#${id}cap)"/>
-    <rect x="8" y="39" width="84" height="3" rx="1.5" fill="#FFFFFF" opacity=".22"/>
-    <rect x="8" y="46.5" width="84" height="1.6" rx="0.8" fill="#000000" opacity=".22"/>
+  <!-- 头部整体后仰 30°：绕球心旋转，帽与眼睛同轴，帽檐与双眼中轴天然平行 -->
+  <g transform="rotate(-18 50 52)">
+    <g fill="#FFFFFF">
+      <rect x="42" y="52.5" width="7" height="15" rx="3.5" transform="rotate(-8 45.5 60)"/>
+      <rect x="54.75" y="54.5" width="5.5" height="11" rx="2.75" transform="rotate(-8 57.5 60)"/>
+    </g>
+    <path d="M16 40c0-15 15-26 34-26s34 11 34 26z" fill="url(#${id}cap)"/>
+    <path d="M26 30c3-9 12-14 24-14 7 0 13 2 18 5-5-1.2-11-1.8-17-1.8-11 0-20 4-25 10.8z" fill="${c.shine}" opacity=".55"/>
+    <rect x="11" y="36" width="78" height="8" rx="4" fill="url(#${id}cap)"/>
+    <rect x="11" y="36" width="78" height="2.6" rx="1.3" fill="#FFFFFF" opacity=".22"/>
+    <rect x="11" y="42.4" width="78" height="1.5" rx="0.75" fill="#000000" opacity=".22"/>
   </g>
   </g>
 </svg>`;
