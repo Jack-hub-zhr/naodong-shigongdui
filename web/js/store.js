@@ -13,6 +13,7 @@ export const KEYS = {
   view: 'fc-view',
   draft: 'fc-draft',
   heartbeat: 'fc-heartbeat',
+  glass: 'fc-glass',
 };
 
 export const STATUS = {
@@ -96,6 +97,7 @@ export const state = {
   running: false,
   heartbeat: { lastOkAt: 0, lastTryAt: 0, ok: null, provider: '' },
   themeUser: 'system',
+  glass: 'on',
   lastSavedAt: 0,
   user: null,
   lang: 'zh',
@@ -264,6 +266,12 @@ export function applyTheme() {
   document.dispatchEvent(new CustomEvent('fc:theme', { detail: { theme, user: state.themeUser } }));
 }
 
+export function setGlass(on) {
+  state.glass = on ? 'on' : 'off';
+  document.documentElement.setAttribute('data-glass', state.glass);
+  try { localStorage.setItem(KEYS.glass, state.glass); } catch (e) {}
+}
+
 export function setThemeUser(user) {
   state.themeUser = user;
   try { localStorage.setItem(KEYS.themeExplicit, '1'); } catch (e) {}
@@ -277,6 +285,7 @@ export function loadState() {
   state.view = read(KEYS.view, 'timeline') === 'table' ? 'table' : 'timeline';
   try { state.lang = localStorage.getItem('fc-lang') === 'en' ? 'en' : 'zh'; } catch (e) { state.lang = 'zh'; }
   state.autofollow = read('fc-autofollow', true) !== false;
+  state.glass = (() => { try { return localStorage.getItem(KEYS.glass) === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; } })();
   state.draft = read(KEYS.draft, '') || '';
   state.style = read('fc-style', 'auto') || 'auto';
   state.devices = read('fc-devices', ['phone', 'tablet', 'desktop']) || ['phone', 'tablet', 'desktop'];

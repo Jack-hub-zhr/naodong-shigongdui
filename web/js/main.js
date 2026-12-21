@@ -7,7 +7,7 @@ import {
 import { styleThumb, TAG_ICONS } from './thumbs.js';
 import {
   state, KEYS, STAGES, STATUS, loadTheme, loadState, saveNow, scheduleSave,
-  setRoute, setThemeUser, newProject, touch, addLog, deriveAgents, workingCount,
+  setRoute, setThemeUser, setGlass, newProject, touch, addLog, deriveAgents, workingCount,
   badgeOf, stageOf, projectStage, roundLabel, projectPct, stageProgress, formatClock, formatRelative,
   formatMmSs, formatDateTime, totalElapsed, pauseReasonText, callsToday, summarize,
   normalizeRoute, setCloudSaver, applyAccountState, clearAccountData, accountPayload, removeProject,
@@ -1428,6 +1428,12 @@ function profileHtml() {
         <div class="seg-full" role="group" aria-label="外观">
           ${[['system', '跟随系统'], ['light', '亮色'], ['dark', '深色']].map(([key, label]) => `<button type="button" data-theme-set="${key}" aria-selected="${state.themeUser === key}">${label}</button>`).join('')}
         </div>
+        <div class="setting-row">
+          <div class="txt"><b>${tr('材质', 'Material')}</b><span>${tr('液态玻璃会随背景折射', 'Liquid Glass refracts the backdrop')}</span></div>
+          <div class="side seg-full seg-inline" role="group" aria-label="${tr('材质', 'Material')}">
+            ${[['on', tr('液态玻璃', 'Glass')], ['off', tr('纯色', 'Solid')]].map(([key, label]) => `<button type="button" data-glass-set="${key}" aria-selected="${state.glass === key}">${label}</button>`).join('')}
+          </div>
+        </div>
         <div class="panel-sect">
           <div class="setting-row">
             <div class="txt"><b>${tr('语言', 'Language')}</b><span>${tr('界面语言', 'Interface language')}</span></div>
@@ -1779,6 +1785,13 @@ document.addEventListener('click', (ev) => {
   if (themeSet) {
     setThemeUser(themeSet.dataset.themeSet);
     renderChrome();
+    renderPage();
+    return;
+  }
+
+  const glassSet = ev.target.closest('[data-glass-set]');
+  if (glassSet) {
+    setGlass(glassSet.dataset.glassSet === 'on');
     renderPage();
     return;
   }
