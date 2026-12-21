@@ -28,23 +28,18 @@ export function avatarSvg(roleKey = 'orch', cls = '') {
       <stop offset="100%" stop-color="${c.brim}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(100 0) scale(-1 1)">
   <circle cx="50" cy="56" r="41.4" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="3"/>
-  <circle cx="50" cy="56" r="40" fill="url(#${id}ball)"/>
-  <circle cx="50" cy="56" r="40" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.5"/>
-  <!-- 头部整体后仰 30°：绕球心旋转，帽与眼睛同轴，帽檐与双眼中轴天然平行 -->
-  <g transform="rotate(-18 50 52)">
-    <g fill="#FFFFFF">
-      <rect x="42" y="52.5" width="7" height="15" rx="3.5" transform="rotate(-8 45.5 60)"/>
-      <rect x="54.75" y="54.5" width="5.5" height="11" rx="2.75" transform="rotate(-8 57.5 60)"/>
-    </g>
-    <path d="M16 40c0-15 15-26 34-26s34 11 34 26z" fill="url(#${id}cap)"/>
-    <path d="M26 30c3-9 12-14 24-14 7 0 13 2 18 5-5-1.2-11-1.8-17-1.8-11 0-20 4-25 10.8z" fill="${c.shine}" opacity=".55"/>
-    <rect x="11" y="36" width="78" height="8" rx="4" fill="url(#${id}cap)"/>
-    <rect x="11" y="36" width="78" height="2.6" rx="1.3" fill="#FFFFFF" opacity=".22"/>
-    <rect x="11" y="42.4" width="78" height="1.5" rx="0.75" fill="#000000" opacity=".22"/>
+  <image href="/assets/crew-head.png?v=1" x="10" y="16" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
+  <circle cx="50" cy="56" r="40" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.4"/>
+  <!-- 安全帽：帽檐与图中双眼中线（25°）平行，整体放大一档 -->
+  <g transform="translate(-4 6) rotate(25 50 26)">
+    <path d="M10 21.6C10 7.4 27 -1.4 48 -1.4c21 0 38 8.8 38 23z" fill="url(#${id}cap)"/>
+    <path d="M20 13c4-6 14-10 27-10 9 0 17 1.8 23 4.8-7-1.4-14-2-22-2-12 0-22 2.6-28 7.2z" fill="${c.shine}" opacity=".5"/>
+    <rect x="6" y="21.6" width="88" height="9.4" rx="4.7" fill="url(#${id}cap)"/>
+    <rect x="6" y="21.6" width="88" height="3.1" rx="1.55" fill="#FFFFFF" opacity=".22"/>
+    <rect x="6" y="29.3" width="88" height="1.6" rx="0.8" fill="#000000" opacity=".22"/>
   </g>
-  </g>
+
 </svg>`;
 }
 
