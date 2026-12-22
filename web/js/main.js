@@ -15,7 +15,7 @@ import {
 } from './store.js';
 import {
   complete, heartbeat, ApiError, authMe, registerAccount, loginAccount, logoutAccount,
-  loadCloudState, saveCloudState, qwenProviderConfig, setQwenProviderConfig, QWEN_PROVIDERS,
+  loadCloudState, saveCloudState, qwenProviderConfig, setQwenProviderConfig, QWEN_PROVIDERS, apiTier,
 } from './api.js';
 import { advance, resumeFromPause, inspect, applyBaseStyle } from './pipeline.js';
 import { getLang, setLang, tr, translateDOM, translateText, startI18n } from './i18n.js';
@@ -1916,7 +1916,7 @@ document.addEventListener('input', (ev) => {
 });
 
 // actions
-function dispatchIdea() {
+async function dispatchIdea() {
   const input = document.getElementById('composer-input');
   const text = (input ? input.value : state.draft).trim();
   const errEl = document.getElementById('composer-error');
@@ -1949,6 +1949,7 @@ function dispatchIdea() {
   project.styleChoice = choice;
   project.devices = devices;
   project.style = resolveStyle(choice, state.tag, text);
+  project.tier = (await apiTier()) || 'guided';
   project.versions = [];
   project.saluteUntil = Date.now() + 15000;
   project.saluteKind = 'start';
@@ -2155,6 +2156,7 @@ function anotherVersion() {
   const p = state.project;
   if (!p) return;
   const next = newProject(p.prompt, p.tag);
+  next.tier = p.tier || 'guided';
   next.style = p.style || 'product';
   next.extraRequirements = (p.extraRequirements || []).slice(-8);
   next.versions = [];

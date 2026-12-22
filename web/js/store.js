@@ -340,6 +340,7 @@ export function newProject(prompt, tag) {
     round: 0,
     revision: 1,
     maxRound: 3,
+    tier: 'guided',
     createdAt: now,
     updatedAt: now,
     startedAt: now,

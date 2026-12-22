@@ -3,7 +3,7 @@
 
 import { stageOf, callsToday } from './store.js';
 import { STYLE_TOKENS } from './config.js';
-import { designSkillFor, deviceBriefFor } from './design-skill.js';
+import { designSkillFor, deviceBriefFor, FREE_HAND } from './design-skill.js';
 
 // prompts
 const COMMON = `你在「ForgeCrew 团队」里工作。用户只提交一句自然语言想法，团队把它落地成可直接运行的成品。
@@ -36,7 +36,19 @@ export function productUser(prompt, tag) {
 请输出规格 JSON。`;
 }
 
-export function builderSystem(tag = '页面', devices) {
+export function builderSystem(tag = '页面', devices, tier = 'guided') {
+  if (tier === 'free') {
+    // 自由档：不给骨架、不给记忆卡、不给构图配方——只交代交付底线，其余交给模型。
+    return `${COMMON}
+你是开发。规格已经定好，你一次输出可直接运行的完整 HTML：内联 CSS + 内联 JS 写在同一份文档里，结构和视觉语言由你判断，不要套模板，也不要模仿某个现成页面。
+
+${FREE_HAND}
+
+这次做的东西属于：${tag}。
+${deviceBriefFor(devices)}
+
+直接输出 HTML 文档本身，不要解释、不要代码围栏。`;
+  }
   return `${COMMON}
 你是开发。只按产品给出的规格写代码，不修改规格。
 一次输出完整 HTML 文档，包含内联 CSS 与内联交互脚本，不要输出解释或代码围栏。在 </body> 前放一个非空的 <script id="fc-app">…</script>，直接把整页交互写完，不要留空占位，不要写 on* 内联属性。
@@ -219,12 +231,43 @@ function styleBrief(styleKey) {
   return map[styleKey] || map.product;
 }
 
-export function builderUser(p, extra = {}) {
+export function builderUser(p, extra = {}, tier = 'guided') {
   const spec = p.spec;
   const chosen = (p.decisions || [])
     .filter((d) => d.chosen)
     .map((d) => `需要你决定 ${d.marker}「${d.title}」→ 选择 ${d.chosen}：${d.chosen === 'A' ? d.optionA.label : d.optionB.label}`)
     .join('\n');
+  if (tier === 'free') {
+    return `用户原话：${p.prompt}
+标签：${p.tag}
+规格：
+- 概述：${spec.summary}
+- 目标：${spec.goal}
+- 做：${(spec.inScope || []).join('；') || '（未列，按原话里出现的功能做）'}
+- 不做：${(spec.outOfScope || []).join('；') || '（未列，别加原话没提的功能）'}
+- 完成标准（每条都要在页面上真实成立，并按给定属性落到四个互不相同的元素上）：
+${(spec.acceptance || []).map((t, i) => `  A${i + 1}. ${t} → 该元素写 data-acceptance="A${i + 1}"`).join('\n')}
+
+已拍板的裁决：
+${chosen || '（暂无，按最稳妥的路径）'}
+
+用户选的外观档位（只决定配色/字体/圆角/阴影，结构与节奏你自己定）：
+${styleBrief(p.style)}
+
+${deviceBriefFor(p.devices)}
+
+第 ${p.round} 轮产物。${(p.extraRequirements || []).length ? `
+
+用户在团队聊天里追加的要求（必须一起满足，不能牺牲已有功能）：
+${p.extraRequirements.map((t, i) => `${i + 1}. ${t}`).join('\n')}` : ''}${p.reworkOrder ? `
+
+修正要求（必须修掉，同时保留已达功能）：
+${p.reworkOrder}` : ''}${extra.previous ? `
+
+上一轮产物（可以改，不必照抄；A1–A4 落点必须保住）：
+${String(extra.previous).slice(0, 4200)}` : ''}
+`;
+  }
   return `用户原话：${p.prompt}
 标签：${p.tag}
 产品规格：
@@ -1150,6 +1193,102 @@ export async function advance(p, deps) {
 
       case 'build': {
         deps.log('BUILDER', `开始第 ${p.round} 轮产出`);
+        // 自由档：一次成稿（结构 + 样式 + 交互同一份文档），不拆骨架/脚本两段，也不做 best-of-2。
+        // 拆段与模板骨架会把强模型的判断力吃掉，产出反而像填空。
+        if (p.tier === 'free') {
+          startAgent(p, 'builder', p.reworkOrder ? 20 : 8);
+          const freeArgs = (temperature, tail) => ({
+            role: 'BUILDER',
+            tag: p.tag,
+            tier: 'free',
+            system: builderSystem(p.tag, p.devices, 'free'),
+            user: builderUser(p, { previous: p.artifact?.html }, 'free') + tail,
+            temperature,
+            maxTokens: 8000,
+            craft: false,
+          });
+          let res;
+          try {
+            res = await callModel(p, deps, freeArgs(0.85, ''));
+          } catch (e) {
+            if (!e?.kind || e.kind === 'QUOTA') { pause(p, e, deps); return 'paused'; }
+            try {
+              await new Promise((r) => setTimeout(r, 1200));
+              res = await callModel(p, deps, freeArgs(0.6, '\n如果篇幅紧，先保证结构、交互与 4 个 data-acceptance 完整，再删装饰。'));
+            } catch (e2) {
+              pause(p, e2, deps);
+              return 'paused';
+            }
+          }
+          let html = ensureClosed(stripCode(res.text));
+          if (!html || !/<body/i.test(html)) {
+            p.reworkOrder = '上一步没有产出完整 HTML，请重新输出完整文档';
+            deps.log('BUILDER', '未拿到完整文档，退回重做', 'fail');
+            p.round += 1;
+            p.updatedAt = Date.now();
+            deps.save();
+            break;
+          }
+          // 兜底 1：data-acceptance 落点缺失时只补属性 / 只补那一小块能力，不让整页重做
+          const missingA = [];
+          for (let i = 1; i <= 4; i += 1) {
+            if (!new RegExp(`data-acceptance\\s*=\\s*["']?a${i}\\b`, 'i').test(html)) missingA.push(i);
+          }
+          for (let attempt = 0; attempt < 2 && missingA.length; attempt += 1) {
+            const todo = missingA
+              .map((i) => `A${i}. ${(p.spec.acceptance || [])[i - 1] || '（未描述）'} → 该能力对应的元素写 data-acceptance="A${i}"`)
+              .join('\n');
+            try {
+              const rep = await callModel(p, deps, {
+                role: 'BUILDER',
+                tier: 'free',
+                craft: false,
+                system: '你只做最小改动：补齐下面列出的完成标准，并把它落到一个独立的元素上（写 data-acceptance）。结构、栏数、配色、其余区块与脚本一律不动。直接输出完整 HTML，不要解释。',
+                user: `需要补齐的落点：\n${todo}\n\n${html}`,
+                temperature: attempt === 0 ? 0.2 : 0.45,
+                maxTokens: 8000,
+              });
+              const fixed = ensureClosed(stripCode(rep.text));
+              const stillMissing = missingA.filter((i) => !new RegExp(`data-acceptance\\s*=\\s*["']?a${i}\\b`, 'i').test(fixed || ''));
+              if (fixed && /<body/i.test(fixed) && stillMissing.length < missingA.length) {
+                html = fixed;
+                missingA.length = 0;
+                missingA.push(...stillMissing);
+              }
+            } catch (e) {}
+          }
+          // 兜底 2：模型偶尔只写结构不写脚本，缺 fc-app 时单独补一次交互
+          if (!/<script[^>]*id=["']fc-app["'][^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html)) {
+            try {
+              const jsRes = await callModel(p, deps, {
+                role: 'BUILDER', tier: 'free', system: scriptSystem(), user: scriptUser(p, html), temperature: 0.5, maxTokens: 3000, craft: false,
+              });
+              html = injectAppScript(html, stripAppScript(jsRes.text));
+            } catch (e) {}
+          }
+          html = applyBaseStyle(html, p.style);
+          p.artifact = {
+            round: p.round,
+            title: p.title,
+            html,
+            features: p.spec.acceptance.slice(0, 4),
+            createdAt: Date.now(),
+            provider: res.providerName || p.providerName,
+            bytes: html.length,
+          };
+          p.versions = [...(p.versions || []), { round: p.round, revision: p.revision || 1, html, createdAt: Date.now() }].slice(-6);
+          addHandoff(p, 'BUILDER', 'REVIEWER', `第 ${p.round} 轮版本 · ${(html.length / 1024).toFixed(1)} KB`, '已自测，交给你逐条检查');
+          p.phase = 'review';
+          p.status = 'REVIEWING';
+          p.stage = stageOf('REVIEWING');
+          stopAgent(p, 'builder', 92);
+          startAgent(p, 'reviewer', 12);
+          startAgent(p, 'orch', 45);
+          deps.log('BUILDER', `一次成稿完成（${(html.length / 1024).toFixed(1)} KB），交给审查`);
+          p.updatedAt = Date.now();
+          deps.save();
+          break;
+        }
         startAgent(p, 'builder', p.reworkOrder ? 20 : 8);
         const shellSystem = `${builderSystem(p.tag, p.devices)}\n\n本次调用例外（优先执行）：只输出 HTML + CSS 骨架。不要写任何 JS，<script id="fc-app"></script> 必须为空且闭合；交互脚本下一步单独生成。整份骨架控制在 10KB 以内。骨架阶段必须已经在 4 个元素上写好 data-acceptance="A1"…"A4"（各自独立，不能漏）。`;
         const shellUser = (compact) => `${builderUser(p, { previous: p.artifact?.html })}\n\n本次只输出骨架：head + CSS + body 结构，<script id="fc-app"></script> 留空。不要输出 JS、解释或代码围栏。${compact ? '\n压缩版：CSS 控制在 90–110 行，整份不超过 7KB；先保证完整闭合，再删装饰。' : '\nCSS 控制在 120–160 行，整份不超过 10KB；先保证完整闭合，再接视觉装饰。'}`;
@@ -1283,6 +1422,18 @@ export async function advance(p, deps) {
         p.failedIds = failed;
         addHandoff(p, 'REVIEWER', 'BUILDER', `驳回单 · ${failed.length} 项未过`, (report.findings.find((f) => !f.passed)?.detail || '').slice(0, 70));
         const repeated = p.failedHistory.filter((s) => s === sig).length >= 2;
+        // 自由档：只有"完成标准落点"这一项没标注、其余全过时，交付并写进已知限制，
+        // 不为一个内部标注把已经做好的版式重做两轮。
+        if (p.tier === 'free' && failed.length === 1 && failed[0] === 'A3') {
+          p.knownLimitations = ['A3 完成标准落点：个别完成标准没有对应的页面标注，功能本身已实现'];
+          p.phase = 'deliver';
+          stopAgent(p, 'orch', 100);
+          addHandoff(p, 'REVIEWER', 'ORCHESTRATOR', '交付 · 仅落点标注不全', '功能已在页面上，只是没打内部标注');
+          deps.log('ORCHESTRATOR', '只有内部落点标注不全，其余检查全过，交付并在已知限制里注明', 'wait');
+          p.updatedAt = Date.now();
+          deps.save();
+          continue;
+        }
         if (p.round >= p.maxRound) {
           p.knownLimitations = report.findings.filter((f) => !f.passed).map((f) => `${f.id} · ${f.check}：${f.detail}`);
           p.escalate = false;

@@ -47,6 +47,7 @@ async function completeViaServer(req) {
           maxTokens,
           ...(req.tag ? { tag: req.tag } : {}),
           ...(req.craft === false ? { craft: false } : {}),
+          ...(req.tier ? { tier: req.tier } : {}),
           ...(keyConfig.key ? { provider: keyConfig.provider, providerKey: keyConfig.key } : {}),
         }),
         signal,
@@ -222,6 +223,20 @@ export async function complete(req) {
   }
 }
 
+
+// 当前主模型吃哪一档说明：free = 能力足够，只给底线；guided = 降级链小模型，补齐规范。
+let tierCache = null;
+export async function apiTier() {
+  if (tierCache) return tierCache;
+  try {
+    const res = await fetch(API.endpoint('/api/models'), { method: 'GET', cache: 'no-store' });
+    const data = await res.json();
+    tierCache = data?.tier === 'guided' ? 'guided' : 'free';
+  } catch (e) {
+    tierCache = 'guided';
+  }
+  return tierCache;
+}
 
 export async function heartbeat() {
   const url = API.endpoint('/healthz');
