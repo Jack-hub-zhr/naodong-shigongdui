@@ -33,7 +33,7 @@ export function avatarSvg(roleKey = 'orch', cls = '') {
   <circle cx="50" cy="56" r="40" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.4"/>
   <!-- 安全帽：大帽壳（84×26）+ 88 帽檐，20° 与双眼中线同向，右移落在球顶 -->
   <clipPath id="${id}capclip"><path d="M8 21.6C8 5.6 21 -4.4 50 -4.4S92 5.6 92 21.6z"/></clipPath>
-  <g transform="translate(3 10) rotate(20 50 21.6)">
+  <g transform="translate(6 10) rotate(20 50 21.6)">
     <path d="M8 21.6C8 5.6 21 -4.4 50 -4.4S92 5.6 92 21.6z" fill="url(#${id}cap)"/>
     <g clip-path="url(#${id}capclip)">
       <path d="M20 11c7-9 18-14 32-14 11 0 21 3.6 29 9.6-9-3-18-4.6-28-4.6-12 0-24 3-33 9z" fill="${c.shine}" opacity=".45"/>
