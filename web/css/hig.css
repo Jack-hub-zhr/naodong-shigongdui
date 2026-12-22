@@ -1279,7 +1279,7 @@ html[data-glass="on"][data-theme="light"] body::before {
 
 /* ================= 16. 角色形象：玻璃球 + 安全帽 ================= */
 .avatar-face { display: block; width: 100%; height: 100%; line-height: 0; }
-.avatar-face svg { display: block; width: 100%; height: 100%; }
+.avatar-face svg, svg.avatar-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .agent-avatar,
 .flow-avatars .avatar-face,
 .mini-avatar,
