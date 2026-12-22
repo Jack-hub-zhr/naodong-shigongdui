@@ -31,13 +31,16 @@ export function avatarSvg(roleKey = 'orch', cls = '') {
   <circle cx="50" cy="56" r="41.4" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="3"/>
   <image href="/assets/crew-head.png?v=1" x="10" y="16" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
   <circle cx="50" cy="56" r="40" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.4"/>
-  <!-- 安全帽：帽檐与图中双眼中线（25°）平行，整体放大一档 -->
-  <g transform="translate(-4 6) rotate(25 50 26)">
-    <path d="M10 21.6C10 7.4 27 -1.4 48 -1.4c21 0 38 8.8 38 23z" fill="url(#${id}cap)"/>
-    <path d="M20 13c4-6 14-10 27-10 9 0 17 1.8 23 4.8-7-1.4-14-2-22-2-12 0-22 2.6-28 7.2z" fill="${c.shine}" opacity=".5"/>
-    <rect x="6" y="21.6" width="88" height="9.4" rx="4.7" fill="url(#${id}cap)"/>
-    <rect x="6" y="21.6" width="88" height="3.1" rx="1.55" fill="#FFFFFF" opacity=".22"/>
-    <rect x="6" y="29.3" width="88" height="1.6" rx="0.8" fill="#000000" opacity=".22"/>
+  <!-- 安全帽：帽檐与双眼中线同向（20°），帽壳加高、帽檐收窄，坐在球顶 -->
+  <clipPath id="${id}capclip"><path d="M12 21.6C12 7 24 -6.4 50 -6.4S88 7 88 21.6z"/></clipPath>
+  <g transform="translate(0 10) rotate(20 50 21.6)">
+    <path d="M12 21.6C12 7 24 -6.4 50 -6.4S88 7 88 21.6z" fill="url(#${id}cap)"/>
+    <g clip-path="url(#${id}capclip)">
+      <path d="M22 12c6-8 16-12 28-12 10 0 19 3.4 26 9-8-3-16-4.6-25-4.6-11 0-21 2.6-29 7.6z" fill="${c.shine}" opacity=".45"/>
+    </g>
+    <rect x="10" y="21.6" width="80" height="9" rx="4.5" fill="url(#${id}cap)"/>
+    <rect x="10" y="21.6" width="80" height="3" rx="1.5" fill="#FFFFFF" opacity=".24"/>
+    <rect x="10" y="28.2" width="80" height="1.5" rx="0.75" fill="#000000" opacity=".24"/>
   </g>
 
 </svg>`;
