@@ -1442,12 +1442,6 @@ function profileHtml() {
         <div class="seg-full" role="group" aria-label="外观">
           ${[['system', '跟随系统'], ['light', '亮色'], ['dark', '深色']].map(([key, label]) => `<button type="button" data-theme-set="${key}" aria-selected="${state.themeUser === key}">${label}</button>`).join('')}
         </div>
-        <div class="setting-row">
-          <div class="txt"><b>${tr('材质', 'Material')}</b><span>${tr('液态玻璃会随背景折射', 'Liquid Glass refracts the backdrop')}</span></div>
-          <div class="side seg-full seg-inline" role="group" aria-label="${tr('材质', 'Material')}">
-            ${[['on', tr('液态玻璃', 'Glass')], ['off', tr('纯色', 'Solid')]].map(([key, label]) => `<button type="button" data-glass-set="${key}" aria-selected="${state.glass === key}">${label}</button>`).join('')}
-          </div>
-        </div>
         <div class="panel-sect">
           <div class="setting-row">
             <div class="txt"><b>${tr('语言', 'Language')}</b><span>${tr('界面语言', 'Interface language')}</span></div>
@@ -2719,7 +2713,21 @@ document.addEventListener('submit', (ev) => {
 });
 
 // boot
+function fitShellToViewport() {
+  // 移动/平板默认收起侧栏与团队面板，避免首屏被面板占满
+  const wide = window.innerWidth;
+  if (wide < 981) {
+    appEl.classList.remove('crew-open');
+    appEl.classList.add('crew-collapsed');
+  }
+  if (wide < 761) {
+    appEl.classList.remove('rail-open');
+    appEl.classList.add('rail-collapsed');
+  }
+}
+
 function boot() {
+  fitShellToViewport();
   loadTheme();
   loadState();
   setLang(state.lang);
