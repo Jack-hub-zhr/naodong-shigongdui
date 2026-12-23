@@ -1304,3 +1304,99 @@ html[data-glass="on"][data-theme="light"] body::before {
   background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 70%) !important;
 }
 .crew .agent-card .agent-avatar { width: 30px; height: 30px; }
+
+/* ================= 17. 动效系统：Material 3（Google） =================
+   对齐 Google Material 3 的 motion tokens：
+   - 曲线：emphasized / emphasized-decelerate / emphasized-accelerate / standard
+   - 时长：short1 100ms · short2 150ms · medium1 200ms · medium2 250ms · long1 400ms · long2 500ms
+   - 状态层：hover 进入 150ms、退出 100ms；press 100ms 内完成缩放
+   - 页面切换：fade-through（淡出 90ms → 淡入 210ms） */
+
+:root {
+  --m3-emph: cubic-bezier(.2, 0, 0, 1);
+  --m3-emph-decel: cubic-bezier(.05, .7, .1, 1);
+  --m3-emph-accel: cubic-bezier(.3, 0, .8, .15);
+  --m3-dur-1: 100ms;
+  --m3-dur-2: 150ms;
+  --m3-dur-3: 200ms;
+  --m3-dur-4: 250ms;
+  --m3-dur-5: 400ms;
+  --ease: var(--m3-emph);
+  --ease-out: var(--m3-emph-decel);
+}
+
+/* 交互元素统一走 M3 的 emphasized-decelerate，且只过渡视觉属性，不碰布局 */
+.btn, .btn.primary, .icon-btn, .chip, .tab, .seg, .seg button, .nav-item,
+.agent-card, .recipe, .recent-row, .account-btn, .crew .agent-card,
+input, textarea, select, .switch {
+  transition-property: background-color, color, border-color, box-shadow, transform, opacity;
+  transition-duration: var(--m3-dur-2);
+  transition-timing-function: var(--m3-emph-decel);
+}
+/* press：M3 的 press 是短促下沉，松手用长时长回弹 */
+.btn:active, .icon-btn:active, .chip:active, .account-btn:active,
+.agent-card:active, .recipe:active, .recent-row:active {
+  transform: scale(.975);
+  transition-duration: var(--m3-dur-1);
+  transition-timing-function: var(--m3-emph-accel);
+}
+.btn { transition-duration: var(--m3-dur-2), var(--m3-dur-2), var(--m3-dur-2), var(--m3-dur-5), var(--m3-dur-2), var(--m3-dur-2); }
+.btn:active { transition-duration: var(--m3-dur-1), var(--m3-dur-1), var(--m3-dur-1), var(--m3-dur-1), var(--m3-dur-1), var(--m3-dur-1); }
+
+/* 卡片 hover：M3 的 level1 → level2 阴影抬升 */
+.agent-card:hover, .recipe:hover, .recent-row:hover {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .07);
+}
+[data-theme="dark"] .agent-card:hover,
+[data-theme="dark"] .recipe:hover,
+[data-theme="dark"] .recent-row:hover {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .35);
+}
+
+/* 页面切换：fade-through，位移只有 8px，缩放 0.99，避免“飘” */
+@keyframes m3-fade-through {
+  from { opacity: 0; transform: translateY(8px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter { animation: m3-fade-through var(--m3-dur-5) var(--m3-emph) both; }
+
+/* 作业中：从“呼吸”改成 M3 的状态环扩散（不缩放内容，只外扩阴影） */
+@keyframes m3-work-ring {
+  0% { box-shadow: 0 0 0 0 var(--work-ring); }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.agent-card.is-working .agent-avatar {
+  --work-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: m3-work-ring 2s var(--m3-emph-decel) infinite;
+  transform: none;
+}
+.agent-card.is-working { animation: none; }
+
+/* toast / 弹层：M3 的 emphasized-decelerate 入场 */
+@keyframes m3-sheet-in {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+.toast, .auth-card, .modal-card, .sheet { animation: m3-sheet-in var(--m3-dur-5) var(--m3-emph-decel) both; }
+
+/* 输入聚焦：M3 的 outline 过渡 */
+input:focus-visible, textarea:focus-visible, select:focus-visible, .switch:focus-visible {
+  transition: box-shadow var(--m3-dur-2) var(--m3-emph-decel), border-color var(--m3-dur-2) var(--m3-emph-decel);
+}
+
+/* 彩色球体在深色底不需要再补白色底光 */
+[data-theme="dark"] .agent-avatar,
+[data-theme="dark"] .chat-avatar,
+[data-theme="dark"] .mini-avatar,
+[data-theme="dark"] .flow-avatars .avatar-face {
+  background: transparent !important;
+}
+
+/* 尊重系统“减弱动态效果” */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .crew .agent-card, .toast, .auth-card, .modal-card, .sheet,
+  .agent-card.is-working .agent-avatar { animation: none !important; }
+  .btn:active, .icon-btn:active, .chip:active, .account-btn:active,
+  .agent-card:active, .recipe:active, .recent-row:active { transform: none !important; }
+}

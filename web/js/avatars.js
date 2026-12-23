@@ -1,48 +1,55 @@
-// 角色形象：黑色玻璃球 + 两个高光 + 按职位的彩色安全帽（纯内联 SVG，随尺寸缩放）
+// 角色形象：按职位着色的玻璃球体（不戴安全帽），职位色沿用原头盔配色
+// 做法：头部贴图（黑底球 + 两道白色高光）用 feComponentTransfer 线性映射染色，
+// 黑 → 职位色，白高光 → 仍为白；再叠一层左上高光与边缘暗角做出玻璃球质感。
 
-export const HELMET = {
-  orch: { shell: '#F5A623', brim: '#D98C12', shine: '#FFD79A' },
-  product: { shell: '#4D6BFE', brim: '#3A52CC', shine: '#B9C6FF' },
-  builder: { shell: '#12B39A', brim: '#0C8E7B', shine: '#9BE9DD' },
-  reviewer: { shell: '#8B5CF6', brim: '#6F45CE', shine: '#D6C2FF' },
-  pleaser: { shell: '#F26D5B', brim: '#C95243', shine: '#FFC3B9' },
-  user: { shell: '#9A9AA0', brim: '#7C7C82', shine: '#DCDCE0' },
-  system: { shell: '#9A9AA0', brim: '#7C7C82', shine: '#DCDCE0' },
+export const ROLE_COLOR = {
+  orch: { light: '#8A5A00', core: '#F5A623', deep: '#4A2E00', ring: '#FFD79A' },
+  product: { light: '#1E2F9A', core: '#4D6BFE', deep: '#101A5C', ring: '#B9C6FF' },
+  builder: { light: '#04544A', core: '#12B39A', deep: '#02302A', ring: '#9BE9DD' },
+  reviewer: { light: '#3F2288', core: '#8B5CF6', deep: '#241250', ring: '#D6C2FF' },
+  pleaser: { light: '#8A2A1E', core: '#F26D5B', deep: '#4E1710', ring: '#FFC3B9' },
+  user: { light: '#4A4A50', core: '#9A9AA0', deep: '#27272B', ring: '#DCDCE0' },
+  system: { light: '#4A4A50', core: '#9A9AA0', deep: '#27272B', ring: '#DCDCE0' },
 };
+
+// 兼容旧引用
+export const HELMET = ROLE_COLOR;
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 let uid = 0;
 
-// 只画一个球体 + 帽子，不带外部依赖；size 由容器决定
 export function avatarSvg(roleKey = 'orch', cls = '') {
-  const c = HELMET[roleKey] || HELMET.orch;
+  const c = ROLE_COLOR[roleKey] || ROLE_COLOR.orch;
   const id = `av${++uid}`;
+  const [r, g, b] = rgb(c.core);
   return `<svg class="avatar-svg ${cls}" viewBox="0 0 100 100" role="img" aria-hidden="true" focusable="false">
   <defs>
-    <radialGradient id="${id}ball" cx="38%" cy="30%" r="72%">
-      <stop offset="0%" stop-color="#3A3A40"/>
-      <stop offset="52%" stop-color="#17171A"/>
-      <stop offset="100%" stop-color="#050506"/>
+    <filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="${(1 - r).toFixed(3)}" intercept="${r.toFixed(3)}"/>
+        <feFuncG type="linear" slope="${(1 - g).toFixed(3)}" intercept="${g.toFixed(3)}"/>
+        <feFuncB type="linear" slope="${(1 - b).toFixed(3)}" intercept="${b.toFixed(3)}"/>
+      </feComponentTransfer>
+    </filter>
+    <radialGradient id="${id}g" cx="32%" cy="24%" r="62%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".34"/>
+      <stop offset="58%" stop-color="#FFFFFF" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="${id}cap" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${c.shell}"/>
-      <stop offset="100%" stop-color="${c.brim}"/>
-    </linearGradient>
+    <radialGradient id="${id}v" cx="50%" cy="50%" r="50%">
+      <stop offset="58%" stop-color="${c.deep}" stop-opacity="0"/>
+      <stop offset="92%" stop-color="${c.deep}" stop-opacity=".38"/>
+      <stop offset="100%" stop-color="${c.deep}" stop-opacity=".55"/>
+    </radialGradient>
+    <clipPath id="${id}c"><circle cx="50" cy="56" r="40"/></clipPath>
   </defs>
-  <circle cx="50" cy="56" r="41.4" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="3"/>
-  <image href="/assets/crew-head.png?v=1" x="10" y="16" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
-  <circle cx="50" cy="56" r="40" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.4"/>
-  <!-- 安全帽：大帽壳（84×26）+ 88 帽檐，45° 斜戴、整体放大，帽顶允许溢出画布（CSS overflow:visible） -->
-  <clipPath id="${id}capclip"><path d="M8 21.6C8 5.6 21 -4.4 50 -4.4S92 5.6 92 21.6z"/></clipPath>
-  <g transform="translate(5 9) rotate(45 50 21.6) scale(1.10) translate(-4.55 -1.96)">
-    <path d="M8 21.6C8 5.6 21 -4.4 50 -4.4S92 5.6 92 21.6z" fill="url(#${id}cap)"/>
-    <g clip-path="url(#${id}capclip)">
-      <path d="M20 11c7-9 18-14 32-14 11 0 21 3.6 29 9.6-9-3-18-4.6-28-4.6-12 0-24 3-33 9z" fill="${c.shine}" opacity=".45"/>
-    </g>
-    <rect x="6" y="21.6" width="88" height="9.4" rx="4.7" fill="url(#${id}cap)"/>
-    <rect x="6" y="21.6" width="88" height="3.1" rx="1.55" fill="#FFFFFF" opacity=".24"/>
-    <rect x="6" y="29.3" width="88" height="1.6" rx="0.8" fill="#000000" opacity=".24"/>
+  <g clip-path="url(#${id}c)">
+    <image href="/assets/crew-head.png?v=1" x="10" y="16" width="80" height="80" preserveAspectRatio="xMidYMid meet" filter="url(#${id}f)"/>
+    <circle cx="50" cy="56" r="40" fill="url(#${id}g)"/>
+    <circle cx="50" cy="56" r="40" fill="url(#${id}v)"/>
   </g>
-
+  <circle cx="50" cy="56" r="40" fill="none" stroke="${c.ring}" stroke-opacity=".4" stroke-width="1.2"/>
 </svg>`;
 }
 
