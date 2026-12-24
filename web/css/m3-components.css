@@ -26,8 +26,8 @@
   --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
 
   /* 形状（M3 shape scale） */
-  --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 28px; --r-full: 999px;
-  --r-sm: 10px;
+  --r-xs: 8px; --r-sm: 14px; --r-md: 20px; --r-lg: 26px; --r-xl: 34px; --r-full: 999px;
+  
 
   /* 触控 */
   --tap: 48px;
@@ -710,7 +710,7 @@ a { color: var(--primary); text-decoration: none; }
 .composer {
   background: var(--surface) !important;
   border: 1px solid var(--outline-variant) !important;
-  border-radius: 16px !important;
+  border-radius: 22px !important;
   box-shadow: none !important;
 }
 .composer:focus-within {
@@ -732,7 +732,7 @@ a { color: var(--primary); text-decoration: none; }
   .workspace { overflow-x: hidden; }
   .flow-strip.idea-flow { align-items: flex-start; }
   .flow-strip.idea-flow .flow-txt { min-width: 0; line-height: 1.5; }
-  .composer { border-radius: 16px !important; }
+  .composer { border-radius: 22px !important; }
   .composer-foot { flex-wrap: wrap; gap: 10px; }
   .composer-foot .btn.primary { width: 100%; justify-content: center; }
   .setting-row .segmented > button, .setting-row .seg-full > button { min-width: 56px; padding: 0 12px; }
@@ -743,3 +743,38 @@ a { color: var(--primary); text-decoration: none; }
   .composer-foot { padding-top: 4px; }
   .composer-advanced { padding: 4px 0 2px; }
 }
+
+
+/* ---------- 31. 圆角提级：面板内所有承托面按 Apple 尺度加大 ---------- */
+:root { --r-2xl: 30px; }
+
+.panel, .card, .card-pad, .history-body, .composer,
+.recipe-list, .agent-grid, .account-panel, .about-panel,
+.setting-card, .seg-group, .status-table, .chat-panel {
+  border-radius: var(--r-lg);
+}
+.composer { border-radius: 22px !important; }
+.panel { padding: 20px; }
+.panel h3 { margin-bottom: 14px; }
+.recipe { border-radius: 0; }
+.recipe-list .recipe:first-child { border-top-left-radius: calc(var(--r-lg) - 2px); border-top-right-radius: calc(var(--r-lg) - 2px); }
+.recipe-list .recipe:last-child { border-bottom-left-radius: calc(var(--r-lg) - 2px); border-bottom-right-radius: calc(var(--r-lg) - 2px); }
+.recipe, .history-row, .recent-row { border-radius: var(--r-sm); }
+.agent-grid { border-radius: var(--r-lg); overflow: hidden; }
+
+/* 按钮：加大圆角但保持 M3 的实心/描边层次 */
+.btn, .btn.primary, .btn.ghost, .btn.tonal, .btn.outlined, .btn.text { border-radius: var(--r-sm); }
+.btn.primary { border-radius: var(--r-sm); }
+.chip, .pill, .tag, .recipe-tag { border-radius: var(--r-xs); }
+.segmented, .seg-full, .history-tabs { border-radius: var(--r-sm); overflow: hidden; }
+.segmented > button, .seg-full > button, .history-tabs > button { border-radius: 0; }
+.segmented > button:first-child, .seg-full > button:first-child, .history-tabs > button:first-child { border-top-left-radius: calc(var(--r-sm) - 1px); border-bottom-left-radius: calc(var(--r-sm) - 1px); }
+.segmented > button:last-child, .seg-full > button:last-child, .history-tabs > button:last-child { border-top-right-radius: calc(var(--r-sm) - 1px); border-bottom-right-radius: calc(var(--r-sm) - 1px); }
+
+/* 浮层 */
+.sheet, .modal-card, .auth-card, .guide-card, .toast { border-radius: var(--r-xl); }
+.sheet { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+/* 顶栏与底部导航的容器面 */
+.search-pill, .search-box, .search-field { border-radius: var(--r-full); }
+.tabbar { border-radius: 0; }
