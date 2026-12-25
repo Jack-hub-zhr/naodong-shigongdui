@@ -1,0 +1,362 @@
+/* ============================================================
+   ForgeCrew · 新拟态（Neumorphism）设计语言层
+   只换材质与控件观感：位置、尺寸、三栏框架不动。
+   加载顺序：app.css → hig.css → m3-components.css → neumo.css
+   规则：底色与元素同色，层次只用「双光源阴影」，不靠描边。
+   ============================================================ */
+
+/* ---------- 1. 表面色与光源 ---------- */
+[data-theme="light"] {
+  --nm-bg: #e9ecf2;
+  --nm-hi: rgba(255, 255, 255, .95);
+  --nm-lo: rgba(150, 162, 184, .55);
+  --nm-lo-strong: rgba(140, 153, 177, .75);
+
+  --bg: var(--nm-bg);
+  --canvas: var(--nm-bg);
+  --surface: var(--nm-bg);
+  --sidebar: var(--nm-bg);
+  --rail-bg: var(--nm-bg);
+  --surface-2: #e2e6ee;
+  --elev: var(--nm-bg);
+  --surface-container-low: var(--nm-bg);
+  --surface-container: #e4e8ef;
+  --surface-container-high: #dfe3eb;
+
+  --line: rgba(120, 132, 155, .16);
+  --line-strong: rgba(120, 132, 155, .26);
+  --hair: rgba(120, 132, 155, .12);
+
+  --nm-out: 8px 8px 18px var(--nm-lo), -8px -8px 18px var(--nm-hi);
+  --nm-out-sm: 4px 4px 9px var(--nm-lo), -4px -4px 9px var(--nm-hi);
+  --nm-out-xs: 2px 2px 5px var(--nm-lo), -2px -2px 5px var(--nm-hi);
+  --nm-in: inset 6px 6px 12px var(--nm-lo), inset -6px -6px 12px var(--nm-hi);
+  --nm-in-sm: inset 3px 3px 7px var(--nm-lo), inset -3px -3px 7px var(--nm-hi);
+}
+
+[data-theme="dark"] {
+  --nm-bg: #22262d;
+  --nm-hi: rgba(255, 255, 255, .075);
+  --nm-lo: rgba(0, 0, 0, .7);
+  --nm-lo-strong: rgba(0, 0, 0, .8);
+
+  --bg: var(--nm-bg);
+  --canvas: var(--nm-bg);
+  --surface: var(--nm-bg);
+  --sidebar: var(--nm-bg);
+  --rail-bg: var(--nm-bg);
+  --surface-2: #1d2128;
+  --elev: var(--nm-bg);
+  --surface-container-low: var(--nm-bg);
+  --surface-container: #262a32;
+  --surface-container-high: #2b2f38;
+
+  --line: rgba(255, 255, 255, .07);
+  --line-strong: rgba(255, 255, 255, .12);
+  --hair: rgba(255, 255, 255, .05);
+
+  --nm-out: 8px 8px 18px var(--nm-lo), -8px -8px 18px var(--nm-hi);
+  --nm-out-sm: 4px 4px 9px var(--nm-lo), -4px -4px 9px var(--nm-hi);
+  --nm-out-xs: 2px 2px 5px var(--nm-lo), -2px -2px 5px var(--nm-hi);
+  --nm-in: inset 6px 6px 12px var(--nm-lo), inset -6px -6px 12px var(--nm-hi);
+  --nm-in-sm: inset 3px 3px 7px var(--nm-lo), inset -3px -3px 7px var(--nm-hi);
+}
+
+/* ---------- 2. 画布：去掉所有描边分层，只保留阴影 ---------- */
+html, body, .app, .main, .workspace, #view, .view, .topbar, .rail, .crew, .tabbar {
+  background: var(--nm-bg) !important;
+  background-image: none !important;
+  border-color: transparent;
+}
+body { color: var(--text); }
+
+/* 三栏：中间内容区整体做浅凹槽，两侧栏做同色凸起，靠光影分开 */
+.main { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .0); }
+.rail {
+  border-right: 0 !important;
+  box-shadow: var(--nm-out-sm), inset -1px 0 0 var(--nm-hi);
+  border-radius: 0;
+}
+.crew {
+  border: 0 !important;
+  box-shadow: var(--nm-out);
+  border-radius: var(--r-lg);
+  background: var(--nm-bg);
+}
+.topbar {
+  border-bottom: 0 !important;
+  box-shadow: 0 6px 14px -8px var(--nm-lo);
+  background: var(--nm-bg);
+}
+
+/* ---------- 3. 承托面：凸起 ---------- */
+.panel, .card, .composer, .recipe-list, .agent-grid, .history-body,
+.account-panel, .about-panel, .status-table, .chat-panel, .flow-strip,
+.crew-task, .stage-card, .preview-card, .summary-card {
+  background: var(--nm-bg) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-out) !important;
+  border-radius: var(--r-lg);
+}
+.panel { padding: 22px; }
+.composer { box-shadow: var(--nm-out) !important; border-radius: 24px !important; }
+.composer:focus-within { box-shadow: var(--nm-out), 0 0 0 2px var(--nm-hi) inset !important; }
+
+/* 输入区内部：凹陷的书写面 */
+.composer textarea, .field input, .field textarea, .search-pill, .search-box, .search-field,
+.select, select, .input {
+  background: var(--nm-bg) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-in-sm) !important;
+  border-radius: var(--r-sm);
+}
+.composer textarea { box-shadow: none !important; background: transparent !important; }
+
+/* ---------- 4. 按钮：凸起 → 按下内凹 ---------- */
+.btn {
+  border: 0 !important;
+  background: var(--nm-bg) !important;
+  color: var(--text);
+  box-shadow: var(--nm-out-sm);
+  transition: box-shadow 140ms linear, transform 140ms linear, background-color 140ms linear;
+}
+.btn:hover { box-shadow: var(--nm-out); }
+.btn:active, .btn[aria-pressed="true"] { box-shadow: var(--nm-in-sm); transform: translateY(0); }
+.btn.primary, .btn.filled, .btn.tonal {
+  background: var(--primary) !important;
+  color: var(--on-primary) !important;
+  box-shadow: var(--nm-out-sm), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.btn.primary:active, .btn.filled:active { box-shadow: var(--nm-in-sm), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.btn.outlined, .btn.ghost, .btn.text {
+  background: var(--nm-bg) !important;
+  color: var(--text);
+  box-shadow: var(--nm-out-sm);
+}
+.btn.danger, .btn[data-variant="danger"] { color: var(--danger); }
+
+.icon-btn, .account-btn, .crew-trigger, .lang-btn, .guide-btn, .layout-toggle {
+  background: var(--nm-bg) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-out-xs);
+  border-radius: var(--r-sm);
+}
+.icon-btn:active, .account-btn:active, .crew-trigger:active { box-shadow: var(--nm-in-sm); }
+
+/* ---------- 5. 控件：轨道内凹、滑块凸起 ---------- */
+.switch {
+  background: var(--nm-bg) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-in-sm) !important;
+}
+.switch::after, .switch .thumb {
+  box-shadow: var(--nm-out-xs) !important;
+  border: 0 !important;
+}
+.switch[aria-checked="true"] { background: var(--primary) !important; box-shadow: var(--nm-in-sm) !important; }
+
+.segmented, .seg-full, .history-tabs {
+  background: var(--nm-bg) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-in-sm) !important;
+  border-radius: var(--r-sm) !important;
+  padding: 4px;
+  height: auto;
+  gap: 4px;
+}
+.segmented > button, .seg-full > button, .history-tabs > button {
+  border: 0 !important;
+  border-left: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+  border-radius: calc(var(--r-sm) - 4px) !important;
+  height: 34px;
+  color: var(--text-2);
+}
+.segmented > button[aria-selected="true"], .seg-full > button[aria-selected="true"],
+.history-tabs > button[aria-selected="true"] {
+  background: var(--nm-bg) !important;
+  color: var(--primary);
+  box-shadow: var(--nm-out-xs);
+}
+.segmented > button:active, .seg-full > button:active, .history-tabs > button:active {
+  box-shadow: var(--nm-in-sm);
+}
+
+.chip, .pill, .tag, .recipe-tag, .status-chip {
+  background: var(--nm-bg) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-out-xs);
+  border-radius: var(--r-xs);
+}
+
+/* ---------- 6. 列表与表格：分隔线退场，改为凹陷行 ---------- */
+.agent-grid { border-radius: var(--r-lg); background: var(--nm-bg) !important; box-shadow: var(--nm-out) !important; }
+.crew .agent-card, .agent-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+  border-radius: var(--r-sm);
+}
+.crew .agent-card + .agent-card, .agent-card + .agent-card {
+  box-shadow: inset 0 1px 0 var(--hair) !important;
+}
+.crew .agent-card:hover, .agent-card:hover {
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-in-sm) !important;
+}
+.crew .agent-card.is-working { box-shadow: var(--nm-in-sm) !important; }
+
+.recipe, .history-row, .recent-row, .setting-row, .about-row, .about-product {
+  border-color: var(--hair) !important;
+  background: transparent;
+}
+.recipe-list .recipe { border: 0 !important; }
+.recipe:hover, .history-row:hover, .recent-row:hover { background: var(--nm-bg) !important; box-shadow: var(--nm-in-sm); }
+.status-table th { background: transparent !important; border-color: var(--hair) !important; }
+.status-table td { border-color: var(--hair) !important; }
+
+/* 左侧导航：选中态内凹 */
+.nav-item { border-radius: var(--r-sm); }
+.nav-item:hover { background: var(--nm-bg) !important; box-shadow: var(--nm-out-xs); }
+.nav-item.active {
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-in-sm) !important;
+  color: var(--text);
+}
+.rail-recent .item { border-radius: var(--r-sm); }
+.rail-recent .item:hover { background: var(--nm-bg) !important; box-shadow: var(--nm-out-xs); }
+.rail-recent .item.active { background: var(--nm-bg) !important; box-shadow: var(--nm-in-sm) !important; }
+
+/* 头像：圆面凸起，去掉描边 */
+.agent-avatar, .chat-avatar, .mini-avatar, .account-avatar {
+  border: 0 !important;
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-out-xs);
+  border-radius: 50%;
+}
+
+/* ---------- 7. 浮层：更强的凸起 ---------- */
+.sheet, .modal-card, .auth-card, .guide-card, .toast, .menu, .dropdown, .popover {
+  background: var(--nm-bg) !important;
+  border: 0 !important;
+  box-shadow: 10px 10px 26px var(--nm-lo-strong), -10px -10px 26px var(--nm-hi) !important;
+  border-radius: var(--r-xl) !important;
+}
+.toast { border-radius: var(--r-md) !important; }
+
+/* ---------- 8. 移动端底栏：同色 + 上沿柔光 ---------- */
+.tabbar {
+  background: var(--nm-bg) !important;
+  border-top: 0 !important;
+  box-shadow: 0 -8px 18px -10px var(--nm-lo);
+}
+.tabbar button[aria-current="page"] { background: transparent !important; box-shadow: none !important; }
+.tabbar button[aria-current="page"] span { color: var(--primary); }
+
+/* ---------- 9. 收口：清除残留硬描边 ---------- */
+.card, .panel, .composer, .recipe-list, .agent-grid, .history-body,
+.sheet, .modal-card, .search-pill, .btn, .chip, .pill, .status-chip { border-color: transparent !important; }
+.recipe-list, .agent-grid { overflow: hidden; }
+
+/* ---------- 10. 去玻璃、去渐变：新拟态不靠半透明 ---------- */
+body *, body *::before, body *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.rail, .crew, .topbar, .tabbar, .sheet, .modal-card, .toast, .search-pill,
+.composer, .panel, .card, .agent-card, .nav-item {
+  background-image: none !important;
+}
+.topbar::before, .topbar::after, .main::before, .workspace::before,
+.page::before, .idea-head::before, .idea-head::after { background-image: none !important; }
+.topbar { box-shadow: 0 8px 16px -14px var(--nm-lo); }
+
+/* 三栏交界：左侧栏用柔和侧影，不用亮线 */
+.rail {
+  box-shadow: 10px 0 22px -18px var(--nm-lo-strong);
+  border-radius: 0 !important;
+}
+.main { box-shadow: none; }
+
+/* ---------- 11. 关掉装饰性光晕与高光层（新拟态不叠色） ---------- */
+body::before, body::after,
+.app::before, .app::after,
+.main::before, .main::after,
+.workspace::before, .workspace::after,
+.rail::before, .rail::after,
+.crew::before, .crew::after,
+.topbar::before, .topbar::after,
+.tabbar::before, .tabbar::after,
+.composer::before, .composer::after,
+.panel::before, .panel::after,
+.card::before, .card::after,
+.flow-strip::before, .flow-strip::after,
+.idea-head::before, .idea-head::after {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 12. 全局禁掉伪元素上的渐变层（含 body/首屏光晕） ---------- */
+*::before, *::after {
+  background-image: none !important;
+}
+
+
+/* ---------- 13. 小控件用轻阴影，避免内凹在大控件阴影下变形 ---------- */
+.switch {
+  box-shadow: inset 1px 1px 3px var(--nm-lo), inset -1px -1px 3px var(--nm-hi) !important;
+}
+.switch::after {
+  box-shadow: 1px 1px 3px var(--nm-lo-strong), -1px -1px 2px rgba(255, 255, 255, .28) !important;
+}
+.switch[aria-checked="true"] {
+  background: var(--primary) !important;
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, .28) !important;
+}
+.segmented, .seg-full, .history-tabs {
+  box-shadow: inset 2px 2px 5px var(--nm-lo), inset -2px -2px 5px var(--nm-hi) !important;
+}
+.icon-btn, .account-btn, .crew-trigger, .lang-btn {
+  box-shadow: 1px 1px 3px var(--nm-lo), -1px -1px 3px var(--nm-hi) !important;
+}
+
+/* ---------- 14. 顶栏动作区：间距与圆角统一 ---------- */
+.topbar-actions { gap: 10px !important; }
+.topbar-actions .icon-btn, .topbar-actions .account-btn,
+.topbar-actions .crew-trigger, .topbar-actions .search-pill {
+  border-radius: var(--r-sm) !important;
+}
+.topbar-actions .search-pill { padding: 0 10px; }
+@media (max-width: 760px) {
+  .topbar { padding: 0 12px !important; }
+  .topbar-actions { gap: 8px !important; }
+  .topbar-actions .search-pill { width: 42px; height: 42px; justify-content: center; }
+  .topbar-actions .crew-trigger { width: 42px; height: 42px; }
+  .topbar-actions .account-btn { width: 42px; height: 42px; }
+}
+
+/* ---------- 15. 移动端底栏：留出图标与文字的呼吸 ---------- */
+@media (max-width: 760px) {
+  .tabbar {
+    height: auto !important;
+    min-height: 58px;
+    padding: 7px 0 calc(7px + env(safe-area-inset-bottom)) !important;
+    align-items: center !important;
+  }
+  .tabbar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: auto !important;
+    min-height: 44px;
+    padding: 0 !important;
+  }
+  .tabbar button svg, .tabbar button .tab-plus { width: 20px; height: 20px; font-size: 20px; }
+  .tabbar button span { font-size: 11px; line-height: 1.2; }
+  .workspace { padding-bottom: 78px !important; }
+}
