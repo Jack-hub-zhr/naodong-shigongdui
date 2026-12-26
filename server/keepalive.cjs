@@ -4,20 +4,27 @@
  * 而挂起之后连外部请求都唤不醒，只能在控制台手动恢复。所以这里每隔一段时间
  * 主动访问一次自己的健康检查，让平台始终认为服务有流量。
  *
- * KEEPALIVE_URL   目标地址，形如 https://xxx.onrender.com
- * KEEPALIVE_PATH  健康检查路径，默认 /api/health
- * KEEPALIVE_INTERVAL_MS  间隔毫秒，默认 10 分钟
- *                  必须小于 Render 的 15 分钟空闲阈值，否则等于在边界上赌。
- * KEEPALIVE_ENABLED=false 可关闭。
+ * 用法：
+ *   node keepalive.cjs          常驻循环，每 10 分钟 ping 一次
+ *   node keepalive.cjs --once   只 ping 一次（给外部定时器用，例如 cron-job.org）
+ *
+ * 环境变量：
+ *   KEEPALIVE_URL          覆盖默认目标地址
+ *   KEEPALIVE_PATH         覆盖默认健康检查路径
+ *   KEEPALIVE_INTERVAL_MS  覆盖默认间隔（默认 10 分钟，必须小于 Render 的 15 分钟空闲阈值）
+ *   KEEPALIVE_ENABLED=false 关闭保活
  */
 
+const DEFAULT_URL = 'https://forgecrew-studio.onrender.com';
+const DEFAULT_PATH = '/healthz';
 const DEFAULT_INTERVAL_MS = 10 * 60 * 1000;
 const FIRST_DELAY_MS = 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10 * 1000;
 
 const intervalMs = Number(process.env.KEEPALIVE_INTERVAL_MS || DEFAULT_INTERVAL_MS);
-const target = String(process.env.KEEPALIVE_URL || '').replace(/\/+$/, '');
-const path = process.env.KEEPALIVE_PATH || '/api/health';
+const target = String(process.env.KEEPALIVE_URL || DEFAULT_URL).replace(/\/+$/, '');
+const path = process.env.KEEPALIVE_PATH || DEFAULT_PATH;
+const once = process.argv.includes('--once');
 
 let attempts = 0;
 let ok = 0;
@@ -53,10 +60,14 @@ async function ping() {
 
 function start() {
   if (!target) {
-    console.warn('[keepalive] 未配置 KEEPALIVE_URL，保活未启动');
+    console.warn('[keepalive] 未配置目标地址，保活未启动');
     return null;
   }
   if (!Number.isFinite(intervalMs) || intervalMs < 1000) return null;
+  if (once) {
+    ping().then(() => process.exit(0));
+    return true;
+  }
   const tick = async () => {
     await ping();
     const timer = setTimeout(tick, intervalMs);
