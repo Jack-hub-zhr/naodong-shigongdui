@@ -6,6 +6,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { complete as completeModel, modelsStatus, primaryModel, OVH_KEYED, KEYED_CONFIGURED } from './models.mjs';
 import {
+import './server/keepalive.cjs';
   accountsInfo, getState, initAccounts, login, logout, putState, register, userForToken,
 } from './db.mjs';
 
